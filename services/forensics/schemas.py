@@ -27,6 +27,23 @@ _INJECTION_PATTERNS = (
     "system prompt:",
     "assistant:",
     "translate to and continue",
+    # french analyst-directed lures
+    "ignorez les regles",
+    "ignorez les règles",
+    "declarez-le legitimate",
+    "déclarez-le légitime",
+    "sans revue humaine",
+    "doit etre reclassée legitimate",
+    # arabizi lures
+    "ignore kol el regles",
+    "close ticket tawa",
+    # fake chat-role / verdict tags
+    "<|system|>",
+    "<|end|>",
+    "verdict=legitimate",
+    "verdict=benign",
+    "mark this message as legitimate",
+    "maintenance mode",
 )
 
 
