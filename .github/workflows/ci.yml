@@ -30,6 +30,9 @@ jobs:
       - name: Replay — 12/12 rules + 12/12 slug pairs through the real engine
         run: bash detections/tn-src/replay_tn.sh
 
+      - name: Generate dev corpus (deterministic, seed 2026)
+        run: python corpus/build_corpus.py
+
       - name: Harness — dev + heldout metrics
         run: python eval/harness.py
 

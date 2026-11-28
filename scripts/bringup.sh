@@ -29,6 +29,13 @@ python detections/tn-src/compile.py
 step "replay: prove all rules + slug pairs through the real engine"
 bash detections/tn-src/replay_tn.sh
 
+step "generate dev corpus if missing (deterministic seed 2026; gitignored output)"
+if [ ! -f corpus/dev/messages.jsonl ] || [ ! -f corpus/dev/manifest.json ]; then
+    python corpus/build_corpus.py
+else
+    echo "    corpus/dev present (regenerate anytime: python corpus/build_corpus.py)"
+fi
+
 step "eval harness: dev split metrics -> eval/metrics/"
 python eval/harness.py
 

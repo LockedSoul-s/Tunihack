@@ -107,6 +107,15 @@ def main() -> int:
     engine, rule_count = tp.load_engine()
     seeds = tp.load_seeds()
 
+    if not MANIFEST.exists() or not CORPUS.exists():
+        print(
+            "FAIL: dev split missing (corpus/dev/{messages.jsonl,manifest.json}).\n"
+            "Generate it deterministically first: python corpus/build_corpus.py\n"
+            "(the dev split is a gitignored generated output; the harness never\n"
+            "invents numbers for a split it cannot read.)",
+            file=sys.stderr,
+        )
+        return 2
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     rows = [json.loads(l) for l in CORPUS.read_text(encoding="utf-8").splitlines() if l.strip()]
 

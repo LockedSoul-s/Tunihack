@@ -19,7 +19,7 @@ import legitimate_templates as legit  # noqa: E402
 import lure_credential_phish as cred  # noqa: E402
 import lure_invoice_fraud as inv  # noqa: E402
 
-OUT_DEFAULT = Path(__file__).resolve().parent.parent / "dev" / "messages.jsonl"
+OUT_DEFAULT = Path(__file__).resolve().parent / "dev" / "messages.jsonl"
 
 
 def build(n_lures: int, n_legit: int, seed: int) -> list[dict]:
