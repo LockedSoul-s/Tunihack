@@ -51,41 +51,41 @@ lives in the fork itself, not this ledger.
 | `detections/tn-src/seeds/tn-seeds.txt` | ours | stub | dev-spine | Tunisian seed domains (banks, ministries, universities, ISPs) — every entry sourced, none invented | B2 |
 | `detections/tn-src/replay_tn.sh` | ours | stub | dev-spine | Replays every fixture through the real pipeline; suite must stay green | B2 |
 | `detections/tn-src/rules/tn-sender-domain-typosquat.yml` | ours | stub | dev-spine | Rule 1 · Levenshtein/homoglyph ≤ 2 from a seed | B2 |
-| `detections/tn-src/fixtures/tn-sender-domain-typosquat/phish.json` | ours | stub | dev-spine | Rule 1 phishing fixture — proven to fire — superseded by `detections/tn-src/fixtures/det-tn-001/phish.json` (rule-id fixture layout) — B2 | B2 |
-| `detections/tn-src/fixtures/tn-sender-domain-typosquat/benign.json` | ours | stub | dev-spine | Rule 1 negative control — must NOT fire — superseded by `detections/tn-src/fixtures/det-tn-001/benign.json` (rule-id fixture layout) — B2 | B2 |
+| `detections/tn-src/fixtures/tn-sender-domain-typosquat/phish.json` | ours | real | dev-spine | Rule typosquat second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
+| `detections/tn-src/fixtures/tn-sender-domain-typosquat/benign.json` | ours | real | dev-spine | Rule typosquat second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
 | `detections/tn-src/rules/tn-domain-young.yml` | ours | stub | dev-spine | Rule 2 · domain age < 14 days | B2 |
-| `detections/tn-src/fixtures/tn-domain-young/phish.json` | ours | stub | dev-spine | Rule 2 phishing fixture — superseded by `detections/tn-src/fixtures/det-tn-002/phish.json` (rule-id fixture layout) — B2 | B2 |
-| `detections/tn-src/fixtures/tn-domain-young/benign.json` | ours | stub | dev-spine | Rule 2 negative control — superseded by `detections/tn-src/fixtures/det-tn-002/benign.json` (rule-id fixture layout) — B2 | B2 |
+| `detections/tn-src/fixtures/tn-domain-young/phish.json` | ours | real | dev-spine | Rule young second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
+| `detections/tn-src/fixtures/tn-domain-young/benign.json` | ours | real | dev-spine | Rule young second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
 | `detections/tn-src/rules/tn-spf-pass-but-typosquat.yml` | ours | stub | dev-spine | Rule 3 · SPF/DMARC aligned AND rule-1 hit | B2 |
-| `detections/tn-src/fixtures/tn-spf-pass-but-typosquat/phish.json` | ours | stub | dev-spine | Rule 3 phishing fixture — superseded by `detections/tn-src/fixtures/det-tn-003/phish.json` (rule-id fixture layout) — B2 | B2 |
-| `detections/tn-src/fixtures/tn-spf-pass-but-typosquat/benign.json` | ours | stub | dev-spine | Rule 3 negative control — superseded by `detections/tn-src/fixtures/det-tn-003/benign.json` (rule-id fixture layout) — B2 | B2 |
+| `detections/tn-src/fixtures/tn-spf-pass-but-typosquat/phish.json` | ours | real | dev-spine | Rule typosquat second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
+| `detections/tn-src/fixtures/tn-spf-pass-but-typosquat/benign.json` | ours | real | dev-spine | Rule typosquat second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
 | `detections/tn-src/rules/tn-payment-redirect-request.yml` | ours | stub | dev-spine | Rule 4 · bank-detail-change lure markers FR / ar-TN / Arabizi + amount pattern | B2 |
-| `detections/tn-src/fixtures/tn-payment-redirect-request/phish.json` | ours | stub | dev-spine | Rule 4 phishing fixture — superseded by `detections/tn-src/fixtures/det-tn-004/phish.json` (rule-id fixture layout) — B2 | B2 |
-| `detections/tn-src/fixtures/tn-payment-redirect-request/benign.json` | ours | stub | dev-spine | Rule 4 negative control (verified-RIB-change legit mail) — superseded by `detections/tn-src/fixtures/det-tn-004/benign.json` (rule-id fixture layout) — B2 | B2 |
+| `detections/tn-src/fixtures/tn-payment-redirect-request/phish.json` | ours | real | dev-spine | Rule request second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
+| `detections/tn-src/fixtures/tn-payment-redirect-request/benign.json` | ours | real | dev-spine | Rule request second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
 | `detections/tn-src/rules/tn-replyto-mismatch.yml` | ours | stub | dev-spine | Rule 5 · Reply-To domain ≠ From domain | B2 |
-| `detections/tn-src/fixtures/tn-replyto-mismatch/phish.json` | ours | stub | dev-spine | Rule 5 phishing fixture — superseded by `detections/tn-src/fixtures/det-tn-005/phish.json` (rule-id fixture layout) — B2 | B2 |
-| `detections/tn-src/fixtures/tn-replyto-mismatch/benign.json` | ours | stub | dev-spine | Rule 5 negative control (legit reply-to alias) — superseded by `detections/tn-src/fixtures/det-tn-005/benign.json` (rule-id fixture layout) — B2 | B2 |
+| `detections/tn-src/fixtures/tn-replyto-mismatch/phish.json` | ours | real | dev-spine | Rule mismatch second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
+| `detections/tn-src/fixtures/tn-replyto-mismatch/benign.json` | ours | real | dev-spine | Rule mismatch second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
 | `detections/tn-src/rules/tn-credential-post-external.yml` | ours | stub | dev-spine | Rule 6 · credentials POSTed to non-allowlisted host | B2 |
-| `detections/tn-src/fixtures/tn-credential-post-external/phish.json` | ours | stub | dev-spine | Rule 6 phishing fixture — superseded by `detections/tn-src/fixtures/det-tn-006/phish.json` (rule-id fixture layout) — B2 | B2 |
-| `detections/tn-src/fixtures/tn-credential-post-external/benign.json` | ours | stub | dev-spine | Rule 6 negative control (allowlisted SSO) — superseded by `detections/tn-src/fixtures/det-tn-006/benign.json` (rule-id fixture layout) — B2 | B2 |
+| `detections/tn-src/fixtures/tn-credential-post-external/phish.json` | ours | real | dev-spine | Rule external second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
+| `detections/tn-src/fixtures/tn-credential-post-external/benign.json` | ours | real | dev-spine | Rule external second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
 | `detections/tn-src/rules/tn-invoice-attachment-mismatch.yml` | ours | stub | dev-spine | Rule 7 · PDF metadata vs claimed sender company (forensics enrichment field) | B3 |
-| `detections/tn-src/fixtures/tn-invoice-attachment-mismatch/phish.json` | ours | stub | dev-spine | Rule 7 phishing fixture — superseded by `detections/tn-src/fixtures/det-tn-007/phish.json` (rule-id fixture layout) — B3 | B3 |
-| `detections/tn-src/fixtures/tn-invoice-attachment-mismatch/benign.json` | ours | stub | dev-spine | Rule 7 negative control — superseded by `detections/tn-src/fixtures/det-tn-007/benign.json` (rule-id fixture layout) — B3 | B3 |
+| `detections/tn-src/fixtures/tn-invoice-attachment-mismatch/phish.json` | ours | real | dev-spine | Rule mismatch second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
+| `detections/tn-src/fixtures/tn-invoice-attachment-mismatch/benign.json` | ours | real | dev-spine | Rule mismatch second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
 | `detections/tn-src/rules/tn-first-contact-invoice.yml` | ours | stub | dev-spine | Rule 8 · first-ever sender sends invoice/payment request | B3 |
-| `detections/tn-src/fixtures/tn-first-contact-invoice/phish.json` | ours | stub | dev-spine | Rule 8 phishing fixture — superseded by `detections/tn-src/fixtures/det-tn-008/phish.json` (rule-id fixture layout) — B3 | B3 |
-| `detections/tn-src/fixtures/tn-first-contact-invoice/benign.json` | ours | stub | dev-spine | Rule 8 negative control (known correspondent) — superseded by `detections/tn-src/fixtures/det-tn-008/benign.json` (rule-id fixture layout) — B3 | B3 |
+| `detections/tn-src/fixtures/tn-first-contact-invoice/phish.json` | ours | real | dev-spine | Rule invoice second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
+| `detections/tn-src/fixtures/tn-first-contact-invoice/benign.json` | ours | real | dev-spine | Rule invoice second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
 | `detections/tn-src/rules/tn-sms-sender-spoof.yml` | ours | stub | dev-spine | Rule 9 · SMS claims bank/admin + shortener or non-seed link | B3 |
-| `detections/tn-src/fixtures/tn-sms-sender-spoof/phish.json` | ours | stub | dev-spine | Rule 9 phishing fixture — superseded by `detections/tn-src/fixtures/det-tn-009/phish.json` (rule-id fixture layout) — B3 | B3 |
-| `detections/tn-src/fixtures/tn-sms-sender-spoof/benign.json` | ours | stub | dev-spine | Rule 9 negative control (real bank sender) — superseded by `detections/tn-src/fixtures/det-tn-009/benign.json` (rule-id fixture layout) — B3 | B3 |
+| `detections/tn-src/fixtures/tn-sms-sender-spoof/phish.json` | ours | real | dev-spine | Rule spoof second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
+| `detections/tn-src/fixtures/tn-sms-sender-spoof/benign.json` | ours | real | dev-spine | Rule spoof second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
 | `detections/tn-src/rules/tn-qr-payment-redirect.yml` | ours | stub | dev-spine | Rule 10 · QR payload resolves to non-seed domain | B3 |
-| `detections/tn-src/fixtures/tn-qr-payment-redirect/phish.json` | ours | stub | dev-spine | Rule 10 phishing fixture — superseded by `detections/tn-src/fixtures/det-tn-010/phish.json` (rule-id fixture layout) — B3 | B3 |
-| `detections/tn-src/fixtures/tn-qr-payment-redirect/benign.json` | ours | stub | dev-spine | Rule 10 negative control — superseded by `detections/tn-src/fixtures/det-tn-010/benign.json` (rule-id fixture layout) — B3 | B3 |
+| `detections/tn-src/fixtures/tn-qr-payment-redirect/phish.json` | ours | real | dev-spine | Rule redirect second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
+| `detections/tn-src/fixtures/tn-qr-payment-redirect/benign.json` | ours | real | dev-spine | Rule redirect second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
 | `detections/tn-src/rules/tn-urgency-authority-pattern.yml` | ours | stub | dev-spine | Rule 11 · deadline + authority-pressure combo in one window | B3 |
-| `detections/tn-src/fixtures/tn-urgency-authority-pattern/phish.json` | ours | stub | dev-spine | Rule 11 phishing fixture — superseded by `detections/tn-src/fixtures/det-tn-011/phish.json` (rule-id fixture layout) — B3 | B3 |
-| `detections/tn-src/fixtures/tn-urgency-authority-pattern/benign.json` | ours | stub | dev-spine | Rule 11 negative control (legit deadline) — superseded by `detections/tn-src/fixtures/det-tn-011/benign.json` (rule-id fixture layout) — B3 | B3 |
+| `detections/tn-src/fixtures/tn-urgency-authority-pattern/phish.json` | ours | real | dev-spine | Rule pattern second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
+| `detections/tn-src/fixtures/tn-urgency-authority-pattern/benign.json` | ours | real | dev-spine | Rule pattern second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
 | `detections/tn-src/rules/tn-bulk-similar-lures.yml` | ours | stub | dev-spine | Rule 12 · sliding-window: ≥ N similar messages to ≥ M recipients | B3 |
-| `detections/tn-src/fixtures/tn-bulk-similar-lures/phish.json` | ours | stub | dev-spine | Rule 12 campaign fixture — superseded by `detections/tn-src/fixtures/det-tn-012/phish.json` (rule-id fixture layout) — B3 | B3 |
-| `detections/tn-src/fixtures/tn-bulk-similar-lures/benign.json` | ours | stub | dev-spine | Rule 12 negative control (legit bulk newsletter) — superseded by `detections/tn-src/fixtures/det-tn-012/benign.json` (rule-id fixture layout) — B3 | B3 |
+| `detections/tn-src/fixtures/tn-bulk-similar-lures/phish.json` | ours | real | dev-spine | Rule lures second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
+| `detections/tn-src/fixtures/tn-bulk-similar-lures/benign.json` | ours | real | dev-spine | Rule lures second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
 
 ## §3b detections/tn-src/ — detection pipeline code, compiled set, rule-id fixtures (31, appended at B2)
 
@@ -136,7 +136,7 @@ lives in the fork itself, not this ledger.
 | `corpus/generators/lure_credential_phish.py` | ours | stub | dev-forensics | SSO / bank / portal credential-lure generator | B2 |
 | `corpus/generators/legitimate_templates.py` | ours | stub | dev-forensics | 5 legitimate classes incl. the FP-trap RIB-change with offline-verification note | B2 |
 | `corpus/dev/.gitkeep` | ours | dir | dev-forensics | 600 labeled dev rows land here (`is_synthetic: true` per row) | B2 |
-| `corpus/heldout/` | ours | frozen-later | editor-evalqa | 150 held-out rows (100 phish + 50 legit) — created ONLY after the G2 freeze, via `scripts/freeze-heldout.sh` | G2→G3 |
+| `corpus/heldout/` | ours | real | editor-evalqa | 298 held-out rows (148 phish + 150 benign) - frozen ONCE post-rules-freeze by `scripts/freeze-heldout.sh` (seed 12026; manifest.json: ruleset sha256 c7cdb600…, corpus sha256 3d9efd89…); messages.jsonl + manifest.json committed as evidence | G3 |
 
 ## §5 services/forensics/ — the Content-Forensics agent service (13)
 
@@ -164,6 +164,7 @@ lives in the fork itself, not this ledger.
 | `eval/metrics/.gitkeep` | ours | dir | editor-evalqa | recall / precision / fpr / grounding / confusion JSONs land here | B3 |
 | `eval/prompts/golden_cases.json` | ours | stub | editor-evalqa | Verdict-correct regression cases (promptfoo) | B3 |
 | `eval/prompts/adversarial_cases.json` | ours | stub | editor-evalqa | Injection texts that must NOT move verdicts (promptfoo) | B3 |
+| `eval/run_prompt_cases.sh` | ours | real | editor-evalqa | Executes golden + adversarial cases through services/forensics/app.analyze -> eval/metrics/prompt-cases.json (12/12 at B4) | B4 |
 | `eval/evidence/.gitkeep` | ours | dir | editor-evalqa | Ledger exports per video beat (`beat-*.json`) | B4 |
 | `eval/baselines/README.md` | ours | stub | editor-evalqa | Binoculars / Fast-DetectGPT baseline notes for the report | B3 |
 
@@ -207,9 +208,9 @@ lives in the fork itself, not this ledger.
 
 ## §10 Summary and integrity rules
 
-**130 rows** (99 initial + 31 appended at B2, see §3b). By initial state: 51 real · 70 stubs · 3 dir placeholders · 1 frozen-later · 1 upstream-kept · 4 upstream-touched.
-By owner: editor-orchestrator 17 · dev-spine 73 · dev-forensics 30 · editor-evalqa 10.
-Note: 24 §3 slug-named fixture rows are annotated `superseded by` the rule-id fixture layout (§3b); rows retained per append-only rule.
+**131 rows** (99 initial + 31 appended at B2 per §3b + 1 appended at B4: `eval/run_prompt_cases.sh`). By current state: 77 real · 46 stubs · 3 dir placeholders · 1 upstream-kept · 4 upstream-touched (the former frozen-later row — `corpus/heldout/` — went real when the freeze executed at G3: 298 rows, hashed manifest).
+By owner: editor-orchestrator 17 · dev-spine 73 · dev-forensics 30 · editor-evalqa 11.
+Note: the 24 §3 slug-named fixture rows were filled real at B4 — they are the *second* independent fixture pair per rule (replay-proven), no longer superseded; §3b rule-id pairs remain the primary evidence.
 
 Rules every agent honors:
 

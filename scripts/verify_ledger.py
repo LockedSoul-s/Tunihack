@@ -27,14 +27,14 @@ ORIGINS = {"ours", "upstream-kept", "upstream-touched"}
 STATES = {"real", "stub", "dir", "frozen-later", "upstream-kept", "upstream-touched"}
 OWNERS = {"editor-orchestrator", "dev-spine", "dev-forensics", "editor-evalqa"}
 
-EXPECTED_TOTAL = 130
+EXPECTED_TOTAL = 131
 EXPECTED_STATES = {
-    "real": 51, "stub": 70, "dir": 3, "frozen-later": 1,
+    "real": 77, "stub": 46, "dir": 3,
     "upstream-kept": 1, "upstream-touched": 4,
-}
+}  # frozen-later became real at G3: corpus/heldout/ frozen by freeze-heldout.sh
 EXPECTED_OWNERS = {
     "editor-orchestrator": 17, "dev-spine": 73,
-    "dev-forensics": 30, "editor-evalqa": 10,
+    "dev-forensics": 30, "editor-evalqa": 11,
 }
 
 BUNDLE_SHIPPED_REAL = {

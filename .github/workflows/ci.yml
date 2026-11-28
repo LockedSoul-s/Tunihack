@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  evidence-path:
+    # stdlib-only: no install step by design. Every artifact the repo grades
+    # on (rules/replay/harness/tests/ledger) runs here in under a minute.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Ledger consistency
+        run: python scripts/verify_ledger.py
+
+      - name: Compile TN rule sources
+        run: python detections/tn-src/compile.py
+
+      - name: Replay — 12/12 rules + 12/12 slug pairs through the real engine
+        run: bash detections/tn-src/replay_tn.sh
+
+      - name: Harness — dev + heldout metrics
+        run: python eval/harness.py
+
+      - name: Forensics verdict cases (golden + injection resistance)
+        run: bash eval/run_prompt_cases.sh
+
+      - name: Forensics unit tests
+        run: |
+          python services/forensics/tests/test_verdict_schema.py
+          python services/forensics/tests/test_injection_resistance.py
+          python services/forensics/tests/test_offline_floor.py
+
+      - name: Held-out freeze discipline (must refuse re-freeze)
+        run: |
+          if bash scripts/freeze-heldout.sh; then
+            echo "FAIL: freeze-heldout.sh re-ran on an existing held-out split"
+            exit 1
+          else
+            echo "OK: refused to re-roll a frozen split (exit 3 expected)"
+          fi
+
+      - name: Ledger consistency (after all artifacts)
+        run: python scripts/verify_ledger.py
