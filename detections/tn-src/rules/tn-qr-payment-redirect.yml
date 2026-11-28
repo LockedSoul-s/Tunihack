@@ -1,0 +1,15 @@
+# Rule 10 - tn-qr-payment-redirect (det-tn-010) - severity: low
+# QR payload embedded in attachment/mail resolves to a non-seed domain.
+# The payload URL is extracted by the pipeline (mail body link or the
+# forensics-provided qr_payload_url field); host not a seed -> derived flag.
+id: det-tn-010
+name: "TN QR Payment Redirect"
+slug: tn-qr-payment-redirect
+severity: low
+category: email
+product: tn-email
+service: email
+mitre: [T1204]
+match_when:
+  tn_qr_url_host_unseeded: 1
+  tn_amount_present: 1

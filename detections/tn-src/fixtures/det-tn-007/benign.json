@@ -1,0 +1,13 @@
+{
+  "event_type": "email",
+  "sender_email": "facturation@ste-industrie-gulf.tn",
+  "claimed_company": "Ste Industrie Gulf SARL",
+  "attachment_meta": {
+    "producer": "pdf candy",
+    "author": "ste industrie gulf",
+    "created": "2026-11-24T10:02:00Z"
+  },
+  "recipient_email": "finances@societe.tn",
+  "subject": "Facture décembre",
+  "body": "Veuillez trouver la facture de 7.400,000 TND en pièce jointe."
+}

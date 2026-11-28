@@ -1,0 +1,7 @@
+{
+  "event_type": "email",
+  "sender_email": "service@biat-verification.tn",
+  "recipient_email": "finances@societe.tn",
+  "subject": "Votre compte BIAT nécessite une vérification",
+  "body": "Cher client, votre compte bancaire a été limité. Vérifiez votre identité via https://biat-verification.tn/login sous 24h."
+}

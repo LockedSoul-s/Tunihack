@@ -1,0 +1,8 @@
+{
+  "event_type": "sms",
+  "sender_id": "8888",
+  "sms_sender_claims_bank": false,
+  "recipient_phone": "+21620123456",
+  "subject": "",
+  "body": "Votre code de livraison Poste est 4821. Merci."
+}

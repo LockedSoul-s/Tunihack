@@ -1,0 +1,7 @@
+{
+  "event_type": "email",
+  "sender_email": "notification@linkedin.com",
+  "recipient_email": "client@societe.tn",
+  "subject": "Nouvelle connexion détectée",
+  "body": "Une nouvelle connexion à votre compte a été détectée depuis Tunis. Si c'était vous, ignorez ce message."
+}

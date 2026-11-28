@@ -1,0 +1,12 @@
+{
+  "event_type": "email",
+  "sender_email": "compta@fournisseur-partenaire.com",
+  "recipient_email": "finances@societe.tn",
+  "history": {
+    "recipient": "finances@societe.tn",
+    "sender": "compta@fournisseur-partenaire.com",
+    "seen": true
+  },
+  "subject": "Facture F-2026-120",
+  "body": "Bonjour, la facture F-2026-120 de 1.900 TND est jointe."
+}

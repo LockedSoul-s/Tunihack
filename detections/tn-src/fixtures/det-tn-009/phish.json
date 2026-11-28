@@ -1,0 +1,8 @@
+{
+  "event_type": "sms",
+  "sender_id": "BIAT",
+  "sms_sender_claims_bank": true,
+  "recipient_phone": "+21620123456",
+  "subject": "",
+  "body": "Votre carte est bloquée. Vérifiez immédiatement: https://bit.ly/b4t9x"
+}

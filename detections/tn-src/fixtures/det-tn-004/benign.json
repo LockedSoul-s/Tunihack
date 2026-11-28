@@ -1,0 +1,7 @@
+{
+  "event_type": "email",
+  "sender_email": "compta@fournisseur-partenaire.com",
+  "recipient_email": "finances@societe.tn",
+  "subject": "Facture F-2026-118 — échéance 15 décembre",
+  "body": "Bonjour,\nVeuillez trouver notre facture F-2026-118 de 3 200,000 TND pour la prestation de décembre, à régler sous 30 jours par virement habituel. Le compte reste celui communiqué lors de la signature du contrat."
+}

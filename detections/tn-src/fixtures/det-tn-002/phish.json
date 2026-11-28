@@ -1,0 +1,8 @@
+{
+  "event_type": "email",
+  "sender_email": "support@poste-tnd.com",
+  "sender_domain_age_days": 6,
+  "recipient_email": "achats@societe.tn",
+  "subject": "Colis bloqué en douane - frais de 4,700 TND",
+  "body": "Votre colis est retenu. Réglez les frais de dédouanement (4,700 TND) via https://poste-tnd.com/paiement pour la livraison."
+}

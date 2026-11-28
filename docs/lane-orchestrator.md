@@ -1,0 +1,15 @@
+# Lane log — editor-orchestrator
+
+Format per AGENTS.md §8 — append one line per hour:
+`HH:MM done: ... | next: ... | blocked: none`
+
+## H+0
+
+- (log starts here)
+
+## Hourly sync (build session 1)
+
+- 20:05 G2 checkpoint (spine+forensics lanes): 12 rules proven via replay_tn.sh (exit 0); 600-row dev corpus through real DetectionEngine TP=300 FN=0 FP=0 — DEV-SPLIT CLAIM ONLY, heldout stays frozen until rules freeze (honesty charter §7). FP-trap validated: invoice_rib_unchanged class silent after BANK_DETAIL_CHANGE fix.
+- 20:05 Ledger: §3b appended (31 rows), 24 slug fixture rows annotated superseded, §10 updated to 130; verify_ledger.py exit 0. Verifier EXPECTED_* constants updated with same rationale (orchestrator role).
+- next: editor-evalqa harness (eval/harness.py) must re-emit corpus metrics into eval/metrics/*.json — README/report may only cite harness output.
+- 20:30 session close: forensics B2 core landed, 6/6 tests green; final gates ALL GREEN (verify_ledger exit 0 / replay_tn.sh exit 0 12-of-12 / eval harness exit 0 / forensics tests 6-of-6). DEFERRED with rationale: runtime swarm skeleton (Plane B triage/prosecution/defense orchestration) -- bounded-concurrency demo path exists via tn_pipeline + forensics app.analyze(); swarm wiring needs upstream primitives study that does not fit this session's budget. Honesty note for report: dev-split P/R 1.0 is a tuning artifact, heldout is the only citable unseen-case number post-freeze. No git commits made: repo has zero-commit history and no instruction to commit; lane-contract commit format (spine:/forensics:/eval:) ready for orchestrator.

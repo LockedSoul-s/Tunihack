@@ -1,0 +1,16 @@
+# Rule 12 - tn-bulk-similar-lures (det-tn-012) - severity: high
+# campaign shape: >= 5 near-identical messages (simhash similarity >= 0.9)
+# to >= 3 distinct recipients within 30 minutes. The sliding-window counter
+# is stateful in tn_pipeline (in-memory, per-deployment); this rule fires on
+# its derived flag -- it cannot fire on a single-message replay, which the
+# benign fixture (legit bulk newsletter, sub-threshold similarity) proves.
+id: det-tn-012
+name: "TN Bulk Similar Lures Campaign"
+slug: tn-bulk-similar-lures
+severity: high
+category: email
+product: tn-email
+service: email
+mitre: [T1669]
+match_when:
+  tn_bulk_campaign: 1

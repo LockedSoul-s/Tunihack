@@ -1,0 +1,131 @@
+{
+  "engine_rule_count": 12,
+  "seeds_active": 37,
+  "rules_total": 12,
+  "rules_proven": 12,
+  "all_pass": true,
+  "results": [
+    {
+      "rule_id": "det-tn-001",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-001"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-002",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-001",
+        "det-tn-002"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-003",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-001",
+        "det-tn-003"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-004",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-004"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-005",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-005"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-006",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-006"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-007",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-007"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-008",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-008"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-009",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-009"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-010",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-010"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-011",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-011"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-012",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-012"
+      ],
+      "benign_hits": []
+    }
+  ]
+}

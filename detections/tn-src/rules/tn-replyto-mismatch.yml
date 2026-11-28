@@ -1,0 +1,14 @@
+# Rule 5 - tn-replyto-mismatch (det-tn-005) - severity: medium
+# Reply-To domain differs from From domain. Computed by tn_pipeline from the
+# RFC 5322 headers; requires BOTH addresses to be present (a missing header
+# is not a mismatch -- firing on absence would flag every normal reply).
+id: det-tn-005
+name: "TN Reply-To Domain Mismatch"
+slug: tn-replyto-mismatch
+severity: medium
+category: email
+product: tn-email
+service: email
+mitre: [T1656]
+match_when:
+  tn_replyto_mismatch: 1

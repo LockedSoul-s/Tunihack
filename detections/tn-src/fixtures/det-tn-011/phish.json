@@ -1,0 +1,7 @@
+{
+  "event_type": "email",
+  "sender_email": "rh@fournisseur-partenaire.com",
+  "recipient_email": "employe@societe.tn",
+  "subject": "Mise à jour obligatoire du dossier RH",
+  "body": "La direction exige la mise à jour de votre dossier sous 24h, faute de quoi une sanction sera appliquée."
+}

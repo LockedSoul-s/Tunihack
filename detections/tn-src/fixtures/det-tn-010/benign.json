@@ -1,0 +1,8 @@
+{
+  "event_type": "email",
+  "sender_email": "promo@magasin-eldiwan.tn",
+  "qr_payload_url": "https://e-dinar.poste.tn/pay",
+  "recipient_email": "client@societe.tn",
+  "subject": "Recharge e-dinar",
+  "body": "Rechargez votre e-dinar de 50 TND via le QR officiel."
+}

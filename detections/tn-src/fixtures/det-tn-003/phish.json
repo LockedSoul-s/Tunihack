@@ -1,0 +1,10 @@
+{
+  "event_type": "email",
+  "sender_email": "no-reply@ooredooe.tn",
+  "headers": {
+    "authentication-results": "spf=pass smtp.mailfrom=ooredooe.tn; dmarc=pass header.from=ooredooe.tn"
+  },
+  "recipient_email": "dsi@societe.tn",
+  "subject": "Facture Ooredoo Fibre décembre",
+  "body": "Votre facture de 89,000 TND est disponible. Payez sur https://ooredooe.tn/facture."
+}

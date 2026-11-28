@@ -1,0 +1,15 @@
+# Rule 7 - tn-invoice-attachment-mismatch (det-tn-007) - severity: medium
+# attachment PDF metadata (producer/author/dates) inconsistent with the
+# claimed sender company. The metadata comes from the forensics enrichment
+# field (pypdf extraction lands as tn_attachment_meta_* keys); the pipeline
+# compares and derives tn_invoice_meta_mismatch. Absent metadata = silent.
+id: det-tn-007
+name: "TN Invoice Attachment Metadata Mismatch"
+slug: tn-invoice-attachment-mismatch
+severity: medium
+category: email
+product: tn-email
+service: email
+mitre: [T1657]
+match_when:
+  tn_invoice_meta_mismatch: 1

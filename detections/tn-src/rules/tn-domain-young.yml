@@ -1,0 +1,15 @@
+# Rule 2 - tn-domain-young (det-tn-002) - severity: medium
+# domain age < 14 days on sender or link host. Age must come from the event
+# payload (registry fact supplied by the connector/forensics enrichment) --
+# the pipeline NEVER invents an age; absent age means the rule stays silent
+# (upstream BEC precedent: refused signal).
+id: det-tn-002
+name: "TN Young Sender Domain"
+slug: tn-domain-young
+severity: medium
+category: email
+product: tn-email
+service: email
+mitre: [T1583.001]
+match_when:
+  tn_domain_age_days_lt: 14

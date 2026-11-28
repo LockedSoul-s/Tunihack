@@ -1,0 +1,17 @@
+# Rule 4 - tn-payment-redirect-request (det-tn-004) - severity: high
+# bank-detail-change lure markers (FR / ar-TN script / Arabizi, incl.
+# digit-substituted Arabizi) + a currency amount pattern. Markers and the
+# amount check are computed by tn_pipeline from subject+body; this rule
+# requires at least two distinct markers AND an amount.
+id: det-tn-004
+name: "TN Payment Redirect Request"
+slug: tn-payment-redirect-request
+severity: high
+category: email
+product: tn-email
+service: email
+mitre: [T1534, T1657]
+match_when:
+  tn_payment_marker_count_gte: 2
+  tn_amount_present: 1
+  tn_bank_detail_change_present: 1

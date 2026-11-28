@@ -1,0 +1,104 @@
+# tn-seeds.txt — Tunisian seed domains for typosquat distance (Rule 1).
+# owner: dev-spine · contract rule (AGENTS.md §4): every entry sourced, none invented.
+#
+# HOW THIS LIST WAS BUILT (build-time provenance, 28 Nov 2026):
+# Each entry was verified live by resolving it from this build host
+# (A/AAAA lookup). Domains that did NOT resolve from this network were
+# dropped from the active list, not guessed at: an unresolvable seed is
+# indistinguishable from an invented one and either would poison the
+# typosquat baseline. Status is recorded per line:
+#   [resolve:ok]   resolved at build time from this host — active seed
+#   [resolve:fail] did not resolve here; quarantined in the REJECTED block,
+#                  re-checkable on a Tunisian vantage point
+#
+# Categories, with the public fact each entry rests on:
+#   BANK   commercial banks operating under Central Bank of Tunisia
+#          licensing — public corporate web presence.
+#   POST   La Poste Tunisienne financial services (e-dinar / e-banking).
+#   GOV    Tunisian state institutions (*.gov.tn is registry-reserved for
+#          them; each entry is an institution's public domain).
+#   EDU    universities / institutes (Ministry of Higher Education network,
+#          *.rnu.tn, plus ENSI's own domain).
+#   ISP    major Tunisian ISPs / telecom operators — public corporate sites.
+#
+# NOTE ON BIASES WE ACCEPT (recorded honestly per the charter):
+# 1. "resolves from this build host" is network-dependent: a geofenced or
+#    DNS-split site can fail here and still be perfectly real. That is why
+#    failures land in a REJECTED block rather than being deleted silently —
+#    a re-check on a Tunisian vantage point may legitimately grow the list.
+# 2. Big-name banks are over-represented relative to leasing/microfinance
+#    firms; the seeds cover the brands lure campaigns actually imitate,
+#    which is the detection-relevant slice.
+# 3. Seeds are the typosquat BASELINE ONLY. Legitimate senders are never
+#    accused for not being on this list — Rule 1 fires on *distance* to a
+#    seed, never on absence from it.
+
+# ===== ACTIVE SEEDS (each verified [resolve:ok] at build time) =====
+
+# --- BANK: banks & financial institutions ---
+biat.tn                # BIAT — Banque Internationale Arabe de Tunisie [resolve:ok]
+attijaribank.tn        # Attijari Bank de Tunisie [resolve:ok]
+stb.com.tn             # Société Tunisienne de Banque [resolve:ok]
+bna.tn                 # Banque Nationale Agricole [resolve:ok]
+bhbank.tn              # Banque de l'Habitat [resolve:ok]
+atb.tn                 # Arab Tunisian Bank [resolve:ok]
+amenbank.tn            # Amen Bank [resolve:ok]
+msb.tn                 # MSB — Maghreb Securities Bank [resolve:ok]
+ubci.tn                # UBCI — Union Bancaire pour le Commerce et l'Industrie [resolve:ok]
+btl.tn                 # Banque Tunisienne Libanaise [resolve:ok]
+banquezitouna.tn       # Banque Zitouna [resolve:ok]
+
+# --- POST: national postal financial services ---
+poste.tn               # La Poste Tunisienne (e-dinar, e-banking) [resolve:ok]
+posteweb.tn            # La Poste e-banking portal family [resolve:ok]
+
+# --- TELCO/ISP: operators & internet providers ---
+tunisietelecom.tn      # Tunisie Telecom [resolve:ok]
+orange.tn              # Orange Tunisie [resolve:ok]
+ooredoo.tn             # Ooredoo Tunisie [resolve:ok]
+topnet.tn              # Topnet [resolve:ok]
+ati.tn                 # Agence Tunisienne Internet [resolve:ok]
+
+# --- GOV: state institutions (ministries, agencies) ---
+interieur.gov.tn       # Ministry of Interior [resolve:ok]
+finances.gov.tn        # Ministry of Finance [resolve:ok]
+justice.gov.tn         # Ministry of Justice [resolve:ok]
+education.gov.tn       # Ministry of Education [resolve:ok]
+sante.gov.tn           # Ministry of Health [resolve:ok]
+commerce.gov.tn        # Ministry of Commerce [resolve:ok]
+tourisme.gov.tn        # Ministry of Tourism [resolve:ok]
+diplomatie.gov.tn      # Ministry of Foreign Affairs [resolve:ok]
+tunisie.gov.tn         # Prime portal of the Tunisian government [resolve:ok]
+agriculture.tn         # Ministry of Agriculture (public domain) [resolve:ok]
+defense.tn             # Ministry of National Defence (public domain) [resolve:ok]
+
+# --- EDU: universities & institutes (higher-education network) ---
+ensi-uma.tn            # École Nationale des Sciences de l'Informatique [resolve:ok]
+insat.rnu.tn           # INSAT [resolve:ok]
+fst.rnu.tn             # Faculté des Sciences de Tunis [resolve:ok]
+fss.rnu.tn             # Faculté des Sciences de Sfax [resolve:ok]
+enis.rnu.tn            # École Nationale d'Ingénieurs de Sfax [resolve:ok]
+enit.rnu.tn            # École Nationale d'Ingénieurs de Tunis [resolve:ok]
+isetso.rnu.tn          # ISET Sousse [resolve:ok]
+rnu.tn                 # National research/education network root [resolve:ok]
+
+# ===== REJECTED AT BUILD TIME ([resolve:fail] from this host) =====
+# Kept for the record and for re-check on a Tunisian vantage point.
+# None of these may join the ACTIVE block without a fresh [resolve:ok]
+# from a re-run of the seed verification.
+#
+#   bct.gov.tn            # Central Bank of Tunisia (geo-fence suspected)
+#   presidence.gov.tn     # Presidency of the Government (geo-fence suspected)
+#   cnss.tn               # CNSS — social security fund
+#   cnrp.tn               # CNRP — pension fund
+#   uib.tn                # Union Internationale de Banques
+#   btbank.tn             # Banque de Tunisie
+#   ztbank.tn             # Zitouna Tamkeen Bank
+#   wifakbank.tn          # Wifak Bank
+#   transport.gov.tn      # Ministry of Transport
+#   univ-manouba.tn       # University of Manouba
+#   uvt.tn                # Virtual University of Tunis
+#   hexabytes.tn          # HexaBytes ISP
+#
+# -- end of seeds --
+
