@@ -23,7 +23,7 @@ lives in the fork itself, not this ledger.
 
 ---
 
-## §1 Root files (9)
+## §1 Root files (10)
 
 | Path | Origin | Initial state | Owner | Purpose | Filled at |
 | --- | --- | --- | --- | --- | --- |
@@ -36,6 +36,7 @@ lives in the fork itself, not this ledger.
 | `.gitignore` | upstream-touched | upstream-touched | editor-orchestrator | + `corpus/dev/`, `eval/metrics/`, `.env` | initial |
 | `.env.example` | upstream-touched | upstream-touched | editor-orchestrator | + `AISOC_TRIAGE_CONCURRENCY=1`, forensics scorer off-switches | initial |
 | `Makefile` | upstream-touched | upstream-touched | editor-orchestrator | + `demo`, `bootstrap`, `verify-ledger` targets | initial |
+| `.github/workflows/ci.yml` | ours | real | editor-orchestrator | CI evidence path: ledger -> compile -> replay -> harness -> prompt cases -> tests -> freeze-refusal -> ledger | session-3 |
 
 ## §2 Vendored upstream edits (1) — each with orchestrator sign-off in the commit
 
@@ -208,8 +209,8 @@ lives in the fork itself, not this ledger.
 
 ## §10 Summary and integrity rules
 
-**131 rows** (99 initial + 31 appended at B2 per §3b + 1 appended at B4: `eval/run_prompt_cases.sh`). By current state: 77 real · 46 stubs · 3 dir placeholders · 1 upstream-kept · 4 upstream-touched (the former frozen-later row — `corpus/heldout/` — went real when the freeze executed at G3: 298 rows, hashed manifest).
-By owner: editor-orchestrator 17 · dev-spine 73 · dev-forensics 30 · editor-evalqa 11.
+**132 rows** (99 initial + 31 appended at B2 per §3b + 1 appended at B4: `eval/run_prompt_cases.sh` + 1 appended at session-3: `.github/workflows/ci.yml`). By current state: 78 real · 46 stubs · 3 dir placeholders · 1 upstream-kept · 4 upstream-touched (the former frozen-later row — `corpus/heldout/` — went real when the freeze executed at G3: 298 rows, hashed manifest).
+By owner: editor-orchestrator 18 · dev-spine 73 · dev-forensics 30 · editor-evalqa 11.
 Note: the 24 §3 slug-named fixture rows were filled real at B4 — they are the *second* independent fixture pair per rule (replay-proven), no longer superseded; §3b rule-id pairs remain the primary evidence.
 
 Rules every agent honors:

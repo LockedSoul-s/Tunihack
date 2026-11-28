@@ -6,8 +6,9 @@ on:
 
 jobs:
   evidence-path:
-    # stdlib-only: no install step by design. Every artifact the repo grades
-    # on (rules/replay/harness/tests/ledger) runs here in under a minute.
+    # Our own evidence path is stdlib-only, but the vendored AiSOC detection
+    # engine imports its two declared platform deps (structlog, pydantic).
+    # Install exactly those - nothing else. Runs in under a minute.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -16,6 +17,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
+      - name: Install vendored platform dependencies (structlog, pydantic only)
+        run: pip install structlog pydantic
 
       - name: Ledger consistency
         run: python scripts/verify_ledger.py
