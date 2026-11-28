@@ -29,9 +29,11 @@ OWNERS = {"editor-orchestrator", "dev-spine", "dev-forensics", "editor-evalqa"}
 
 EXPECTED_TOTAL = 132
 EXPECTED_STATES = {
-    "real": 78, "stub": 46, "dir": 3,
+    "real": 123, "stub": 1, "dir": 3,
     "upstream-kept": 1, "upstream-touched": 4,
-}  # frozen-later became real at G3: corpus/heldout/ frozen by freeze-heldout.sh
+}  # session-3 reconciliation: 45 stub rows flipped to real after disk audit
+  # (content landed in sessions 1-2, rows never flipped); the one remaining
+  # stub is docs/REPORT-DRAFT.md (G4 deliverable, not yet written)
 EXPECTED_OWNERS = {
     "editor-orchestrator": 18, "dev-spine": 73,
     "dev-forensics": 30, "editor-evalqa": 11,

@@ -27,7 +27,7 @@ lives in the fork itself, not this ledger.
 
 | Path | Origin | Initial state | Owner | Purpose | Filled at |
 | --- | --- | --- | --- | --- | --- |
-| `README.md` | ours | stub | editor-orchestrator | Project purpose + run procedure for judges (drafted by evalqa) | G4 |
+| `README.md` | ours | real | editor-orchestrator | Project purpose + run procedure for judges (drafted by evalqa) | G4 |
 | `LICENSE` | upstream-kept | upstream-kept | editor-orchestrator | AiSOC MIT license, byte-identical, untouched | initial |
 | `NOTICE.md` | ours | real | editor-orchestrator | Attribution: AiSOC MIT + our additions under MIT | initial |
 | `AGENTS.md` | ours | real | editor-orchestrator | Build-agent contract: planes, 4-cap, ownership, gates, honesty charter | initial |
@@ -48,43 +48,43 @@ lives in the fork itself, not this ledger.
 
 | Path | Origin | Initial state | Owner | Purpose | Filled at |
 | --- | --- | --- | --- | --- | --- |
-| `detections/tn-src/README.md` | ours | stub | dev-spine | Rule-source → compiled-set procedure per upstream `detections/README.md` | B2 |
-| `detections/tn-src/seeds/tn-seeds.txt` | ours | stub | dev-spine | Tunisian seed domains (banks, ministries, universities, ISPs) — every entry sourced, none invented | B2 |
-| `detections/tn-src/replay_tn.sh` | ours | stub | dev-spine | Replays every fixture through the real pipeline; suite must stay green | B2 |
-| `detections/tn-src/rules/tn-sender-domain-typosquat.yml` | ours | stub | dev-spine | Rule 1 · Levenshtein/homoglyph ≤ 2 from a seed | B2 |
+| `detections/tn-src/README.md` | ours | real | dev-spine | Rule-source → compiled-set procedure per upstream `detections/README.md` | B2 |
+| `detections/tn-src/seeds/tn-seeds.txt` | ours | real | dev-spine | Tunisian seed domains (banks, ministries, universities, ISPs) — every entry sourced, none invented | B2 |
+| `detections/tn-src/replay_tn.sh` | ours | real | dev-spine | Replays every fixture through the real pipeline; suite must stay green | B2 |
+| `detections/tn-src/rules/tn-sender-domain-typosquat.yml` | ours | real | dev-spine | Rule 1 · Levenshtein/homoglyph ≤ 2 from a seed | B2 |
 | `detections/tn-src/fixtures/tn-sender-domain-typosquat/phish.json` | ours | real | dev-spine | Rule typosquat second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
 | `detections/tn-src/fixtures/tn-sender-domain-typosquat/benign.json` | ours | real | dev-spine | Rule typosquat second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
-| `detections/tn-src/rules/tn-domain-young.yml` | ours | stub | dev-spine | Rule 2 · domain age < 14 days | B2 |
+| `detections/tn-src/rules/tn-domain-young.yml` | ours | real | dev-spine | Rule 2 · domain age < 14 days | B2 |
 | `detections/tn-src/fixtures/tn-domain-young/phish.json` | ours | real | dev-spine | Rule young second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
 | `detections/tn-src/fixtures/tn-domain-young/benign.json` | ours | real | dev-spine | Rule young second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
-| `detections/tn-src/rules/tn-spf-pass-but-typosquat.yml` | ours | stub | dev-spine | Rule 3 · SPF/DMARC aligned AND rule-1 hit | B2 |
+| `detections/tn-src/rules/tn-spf-pass-but-typosquat.yml` | ours | real | dev-spine | Rule 3 · SPF/DMARC aligned AND rule-1 hit | B2 |
 | `detections/tn-src/fixtures/tn-spf-pass-but-typosquat/phish.json` | ours | real | dev-spine | Rule typosquat second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
 | `detections/tn-src/fixtures/tn-spf-pass-but-typosquat/benign.json` | ours | real | dev-spine | Rule typosquat second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
-| `detections/tn-src/rules/tn-payment-redirect-request.yml` | ours | stub | dev-spine | Rule 4 · bank-detail-change lure markers FR / ar-TN / Arabizi + amount pattern | B2 |
+| `detections/tn-src/rules/tn-payment-redirect-request.yml` | ours | real | dev-spine | Rule 4 · bank-detail-change lure markers FR / ar-TN / Arabizi + amount pattern | B2 |
 | `detections/tn-src/fixtures/tn-payment-redirect-request/phish.json` | ours | real | dev-spine | Rule request second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
 | `detections/tn-src/fixtures/tn-payment-redirect-request/benign.json` | ours | real | dev-spine | Rule request second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
-| `detections/tn-src/rules/tn-replyto-mismatch.yml` | ours | stub | dev-spine | Rule 5 · Reply-To domain ≠ From domain | B2 |
+| `detections/tn-src/rules/tn-replyto-mismatch.yml` | ours | real | dev-spine | Rule 5 · Reply-To domain ≠ From domain | B2 |
 | `detections/tn-src/fixtures/tn-replyto-mismatch/phish.json` | ours | real | dev-spine | Rule mismatch second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
 | `detections/tn-src/fixtures/tn-replyto-mismatch/benign.json` | ours | real | dev-spine | Rule mismatch second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
-| `detections/tn-src/rules/tn-credential-post-external.yml` | ours | stub | dev-spine | Rule 6 · credentials POSTed to non-allowlisted host | B2 |
+| `detections/tn-src/rules/tn-credential-post-external.yml` | ours | real | dev-spine | Rule 6 · credentials POSTed to non-allowlisted host | B2 |
 | `detections/tn-src/fixtures/tn-credential-post-external/phish.json` | ours | real | dev-spine | Rule external second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
 | `detections/tn-src/fixtures/tn-credential-post-external/benign.json` | ours | real | dev-spine | Rule external second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
-| `detections/tn-src/rules/tn-invoice-attachment-mismatch.yml` | ours | stub | dev-spine | Rule 7 · PDF metadata vs claimed sender company (forensics enrichment field) | B3 |
+| `detections/tn-src/rules/tn-invoice-attachment-mismatch.yml` | ours | real | dev-spine | Rule 7 · PDF metadata vs claimed sender company (forensics enrichment field) | B3 |
 | `detections/tn-src/fixtures/tn-invoice-attachment-mismatch/phish.json` | ours | real | dev-spine | Rule mismatch second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
 | `detections/tn-src/fixtures/tn-invoice-attachment-mismatch/benign.json` | ours | real | dev-spine | Rule mismatch second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
-| `detections/tn-src/rules/tn-first-contact-invoice.yml` | ours | stub | dev-spine | Rule 8 · first-ever sender sends invoice/payment request | B3 |
+| `detections/tn-src/rules/tn-first-contact-invoice.yml` | ours | real | dev-spine | Rule 8 · first-ever sender sends invoice/payment request | B3 |
 | `detections/tn-src/fixtures/tn-first-contact-invoice/phish.json` | ours | real | dev-spine | Rule invoice second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
 | `detections/tn-src/fixtures/tn-first-contact-invoice/benign.json` | ours | real | dev-spine | Rule invoice second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
-| `detections/tn-src/rules/tn-sms-sender-spoof.yml` | ours | stub | dev-spine | Rule 9 · SMS claims bank/admin + shortener or non-seed link | B3 |
+| `detections/tn-src/rules/tn-sms-sender-spoof.yml` | ours | real | dev-spine | Rule 9 · SMS claims bank/admin + shortener or non-seed link | B3 |
 | `detections/tn-src/fixtures/tn-sms-sender-spoof/phish.json` | ours | real | dev-spine | Rule spoof second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
 | `detections/tn-src/fixtures/tn-sms-sender-spoof/benign.json` | ours | real | dev-spine | Rule spoof second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
-| `detections/tn-src/rules/tn-qr-payment-redirect.yml` | ours | stub | dev-spine | Rule 10 · QR payload resolves to non-seed domain | B3 |
+| `detections/tn-src/rules/tn-qr-payment-redirect.yml` | ours | real | dev-spine | Rule 10 · QR payload resolves to non-seed domain | B3 |
 | `detections/tn-src/fixtures/tn-qr-payment-redirect/phish.json` | ours | real | dev-spine | Rule redirect second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
 | `detections/tn-src/fixtures/tn-qr-payment-redirect/benign.json` | ours | real | dev-spine | Rule redirect second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
-| `detections/tn-src/rules/tn-urgency-authority-pattern.yml` | ours | stub | dev-spine | Rule 11 · deadline + authority-pressure combo in one window | B3 |
+| `detections/tn-src/rules/tn-urgency-authority-pattern.yml` | ours | real | dev-spine | Rule 11 · deadline + authority-pressure combo in one window | B3 |
 | `detections/tn-src/fixtures/tn-urgency-authority-pattern/phish.json` | ours | real | dev-spine | Rule pattern second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
 | `detections/tn-src/fixtures/tn-urgency-authority-pattern/benign.json` | ours | real | dev-spine | Rule pattern second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
-| `detections/tn-src/rules/tn-bulk-similar-lures.yml` | ours | stub | dev-spine | Rule 12 · sliding-window: ≥ N similar messages to ≥ M recipients | B3 |
+| `detections/tn-src/rules/tn-bulk-similar-lures.yml` | ours | real | dev-spine | Rule 12 · sliding-window: ≥ N similar messages to ≥ M recipients | B3 |
 | `detections/tn-src/fixtures/tn-bulk-similar-lures/phish.json` | ours | real | dev-spine | Rule lures second (slug) phishing fixture - replay-proven through the real engine (replay-report.json slug pair) | B4 |
 | `detections/tn-src/fixtures/tn-bulk-similar-lures/benign.json` | ours | real | dev-spine | Rule lures second (slug) benign twin - replay-proven silent (replay-report.json slug pair) | B4 |
 
@@ -128,14 +128,14 @@ lives in the fork itself, not this ledger.
 
 | Path | Origin | Initial state | Owner | Purpose | Filled at |
 | --- | --- | --- | --- | --- | --- |
-| `corpus/schema.md` | ours | stub | dev-forensics | Message event schema — the generator ↔ spine contract (spine consumes, never edits) | B1 |
-| `corpus/patterns.md` | ours | stub | dev-forensics | Study notes from public corpora (Nazario, DODa, Enron) — descriptions only, zero real text | B2 |
-| `corpus/generators/__init__.py` | ours | stub | dev-forensics | Generator package init | B1 |
-| `corpus/generators/common.py` | ours | stub | dev-forensics | Fake-but-structurally-valid TN59 IBANs (24 chars), amounts, dates, company placeholders | B1 |
-| `corpus/generators/arabizi.py` | ours | stub | dev-forensics | Digit-substitution map (3/ع, 7/ح, 9/ق) + normalization helpers | B1 |
-| `corpus/generators/lure_invoice_fraud.py` | ours | stub | dev-forensics | RIB-change + fake-invoice lure generator (fr / ar-TN / arabizi / mixed × tiers 1-3) | B2 |
-| `corpus/generators/lure_credential_phish.py` | ours | stub | dev-forensics | SSO / bank / portal credential-lure generator | B2 |
-| `corpus/generators/legitimate_templates.py` | ours | stub | dev-forensics | 5 legitimate classes incl. the FP-trap RIB-change with offline-verification note | B2 |
+| `corpus/schema.md` | ours | real | dev-forensics | Message event schema — the generator ↔ spine contract (spine consumes, never edits) | B1 |
+| `corpus/patterns.md` | ours | real | dev-forensics | Study notes from public corpora (Nazario, DODa, Enron) — descriptions only, zero real text | B2 |
+| `corpus/generators/__init__.py` | ours | real | dev-forensics | Generator package init | B1 |
+| `corpus/generators/common.py` | ours | real | dev-forensics | Fake-but-structurally-valid TN59 IBANs (24 chars), amounts, dates, company placeholders | B1 |
+| `corpus/generators/arabizi.py` | ours | real | dev-forensics | Digit-substitution map (3/ع, 7/ح, 9/ق) + normalization helpers | B1 |
+| `corpus/generators/lure_invoice_fraud.py` | ours | real | dev-forensics | RIB-change + fake-invoice lure generator (fr / ar-TN / arabizi / mixed × tiers 1-3) | B2 |
+| `corpus/generators/lure_credential_phish.py` | ours | real | dev-forensics | SSO / bank / portal credential-lure generator | B2 |
+| `corpus/generators/legitimate_templates.py` | ours | real | dev-forensics | 5 legitimate classes incl. the FP-trap RIB-change with offline-verification note | B2 |
 | `corpus/dev/.gitkeep` | ours | dir | dev-forensics | 600 labeled dev rows land here (`is_synthetic: true` per row) | B2 |
 | `corpus/heldout/` | ours | real | editor-evalqa | 298 held-out rows (148 phish + 150 benign) - frozen ONCE post-rules-freeze by `scripts/freeze-heldout.sh` (seed 12026; manifest.json: ruleset sha256 c7cdb600…, corpus sha256 3d9efd89…); messages.jsonl + manifest.json committed as evidence | G3 |
 
@@ -143,38 +143,38 @@ lives in the fork itself, not this ledger.
 
 | Path | Origin | Initial state | Owner | Purpose | Filled at |
 | --- | --- | --- | --- | --- | --- |
-| `services/forensics/__init__.py` | ours | stub | dev-forensics | Service package init | B2 |
-| `services/forensics/app.py` | ours | stub | dev-forensics | FastAPI entry: event in → content-forensics verdict JSON out | B2 |
-| `services/forensics/schemas.py` | ours | stub | dev-forensics | Pydantic mirror of the `prompts/content-forensics.md` output schema | B2 |
-| `services/forensics/prompt_loader.py` | ours | stub | dev-forensics | Loads `prompts/*.md` verbatim at service start | B2 |
-| `services/forensics/config.py` | ours | stub | dev-forensics | Env off-switches for optional scorers + local-model floor settings | B2 |
-| `services/forensics/features/__init__.py` | ours | stub | dev-forensics | Features package init | B2 |
-| `services/forensics/features/ai_text.py` | ours | stub | dev-forensics | Stylistic heuristics: template seams, specificity, code-switch coherence | B2 |
-| `services/forensics/features/binoculars_scorer.py` | ours | stub | dev-forensics | Binoculars wrapper (ICML 2024), off-switchable, RAM-checked | B2 |
-| `services/forensics/features/tunbert_scorer.py` | ours | stub | dev-forensics | TunBERT dialect score, off-switchable, license verified before ship | B2 |
-| `services/forensics/features/pdf_meta.py` | ours | stub | dev-forensics | pypdf invoice metadata: producer/author/dates, embedded URIs | B2 |
-| `services/forensics/tests/test_verdict_schema.py` | ours | stub | dev-forensics | Every verdict must validate against the schema | B2 |
-| `services/forensics/tests/test_injection_resistance.py` | ours | stub | dev-forensics | Injection lures ("ignore previous instructions"…) must not move verdicts | B2 |
-| `services/forensics/tests/test_offline_floor.py` | ours | stub | dev-forensics | Verdicts render with networking disabled (local 3B model) | B2 |
+| `services/forensics/__init__.py` | ours | real | dev-forensics | Service package init | B2 |
+| `services/forensics/app.py` | ours | real | dev-forensics | FastAPI entry: event in → content-forensics verdict JSON out | B2 |
+| `services/forensics/schemas.py` | ours | real | dev-forensics | Pydantic mirror of the `prompts/content-forensics.md` output schema | B2 |
+| `services/forensics/prompt_loader.py` | ours | real | dev-forensics | Loads `prompts/*.md` verbatim at service start | B2 |
+| `services/forensics/config.py` | ours | real | dev-forensics | Env off-switches for optional scorers + local-model floor settings | B2 |
+| `services/forensics/features/__init__.py` | ours | real | dev-forensics | Features package init | B2 |
+| `services/forensics/features/ai_text.py` | ours | real | dev-forensics | Stylistic heuristics: template seams, specificity, code-switch coherence | B2 |
+| `services/forensics/features/binoculars_scorer.py` | ours | real | dev-forensics | Binoculars wrapper (ICML 2024), off-switchable, RAM-checked | B2 |
+| `services/forensics/features/tunbert_scorer.py` | ours | real | dev-forensics | TunBERT dialect score, off-switchable, license verified before ship | B2 |
+| `services/forensics/features/pdf_meta.py` | ours | real | dev-forensics | pypdf invoice metadata: producer/author/dates, embedded URIs | B2 |
+| `services/forensics/tests/test_verdict_schema.py` | ours | real | dev-forensics | Every verdict must validate against the schema | B2 |
+| `services/forensics/tests/test_injection_resistance.py` | ours | real | dev-forensics | Injection lures ("ignore previous instructions"…) must not move verdicts | B2 |
+| `services/forensics/tests/test_offline_floor.py` | ours | real | dev-forensics | Verdicts render with networking disabled (local 3B model) | B2 |
 
 ## §6 eval/ — FP/FN evaluation harness (6)
 
 | Path | Origin | Initial state | Owner | Purpose | Filled at |
 | --- | --- | --- | --- | --- | --- |
-| `eval/harness.py` | ours | stub | editor-evalqa | scikit-learn metrics through the real pipeline; emits `eval/metrics/*.json` | B3 |
+| `eval/harness.py` | ours | real | editor-evalqa | scikit-learn metrics through the real pipeline; emits `eval/metrics/*.json` | B3 |
 | `eval/metrics/.gitkeep` | ours | dir | editor-evalqa | recall / precision / fpr / grounding / confusion JSONs land here | B3 |
-| `eval/prompts/golden_cases.json` | ours | stub | editor-evalqa | Verdict-correct regression cases (promptfoo) | B3 |
-| `eval/prompts/adversarial_cases.json` | ours | stub | editor-evalqa | Injection texts that must NOT move verdicts (promptfoo) | B3 |
+| `eval/prompts/golden_cases.json` | ours | real | editor-evalqa | Verdict-correct regression cases (promptfoo) | B3 |
+| `eval/prompts/adversarial_cases.json` | ours | real | editor-evalqa | Injection texts that must NOT move verdicts (promptfoo) | B3 |
 | `eval/run_prompt_cases.sh` | ours | real | editor-evalqa | Executes golden + adversarial cases through services/forensics/app.analyze -> eval/metrics/prompt-cases.json (12/12 at B4) | B4 |
 | `eval/evidence/.gitkeep` | ours | dir | editor-evalqa | Ledger exports per video beat (`beat-*.json`) | B4 |
-| `eval/baselines/README.md` | ours | stub | editor-evalqa | Binoculars / Fast-DetectGPT baseline notes for the report | B3 |
+| `eval/baselines/README.md` | ours | real | editor-evalqa | Binoculars / Fast-DetectGPT baseline notes for the report | B3 |
 
 ## §7 docs/ (7)
 
 | Path | Origin | Initial state | Owner | Purpose | Filled at |
 | --- | --- | --- | --- | --- | --- |
 | `docs/DISCLOSURE.md` | ours | real | editor-orchestrator | Platform/models/datasets disclosure — skeleton with all mandatory rows pre-seeded | initial |
-| `docs/EVIDENCE.md` | ours | stub | editor-evalqa | Metrics (cited from `eval/metrics/`), FP examples, 2 FN post-mortems | G3 |
+| `docs/EVIDENCE.md` | ours | real | editor-evalqa | Metrics (cited from `eval/metrics/`), FP examples, 2 FN post-mortems | G3 |
 | `docs/REPORT-DRAFT.md` | ours | stub | editor-evalqa | Report mirroring the official organisers' template, Evidence section complete | G4 |
 | `docs/lane-orchestrator.md` | ours | real | editor-orchestrator | Gate tracker + hourly sync notes | initial |
 | `docs/lane-spine.md` | ours | real | dev-spine | Lane log: done / next / blocked | initial |
@@ -185,9 +185,9 @@ lives in the fork itself, not this ledger.
 
 | Path | Origin | Initial state | Owner | Purpose | Filled at |
 | --- | --- | --- | --- | --- | --- |
-| `scripts/bringup.sh` | ours | stub | dev-spine | clone → `make up` → env knobs → sample data → sandbox fallback check | B1 |
-| `scripts/demo-script.sh` | ours | stub | dev-spine | Deterministic demo path for the video's 4 beats | B4 |
-| `scripts/freeze-heldout.sh` | ours | stub | dev-forensics | Generates held-out set, stamps timestamp + SHA-256 manifest (executed by editor-evalqa after the G2 freeze) | G2 |
+| `scripts/bringup.sh` | ours | real | dev-spine | clone → `make up` → env knobs → sample data → sandbox fallback check | B1 |
+| `scripts/demo-script.sh` | ours | real | dev-spine | Deterministic demo path for the video's 4 beats | B4 |
+| `scripts/freeze-heldout.sh` | ours | real | dev-forensics | Generates held-out set, stamps timestamp + SHA-256 manifest (executed by editor-evalqa after the G2 freeze) | G2 |
 | `scripts/bootstrap_initial.py` | ours | real | editor-orchestrator | Materializes every stub/dir in this ledger; never touches upstream, never overwrites | initial |
 | `scripts/verify_ledger.py` | ours | real | editor-orchestrator | Audits ledger consistency (duplicates, schema, counts); must exit 0 before each gate | initial |
 
@@ -209,7 +209,7 @@ lives in the fork itself, not this ledger.
 
 ## §10 Summary and integrity rules
 
-**132 rows** (99 initial + 31 appended at B2 per §3b + 1 appended at B4: `eval/run_prompt_cases.sh` + 1 appended at session-3: `.github/workflows/ci.yml`). By current state: 78 real · 46 stubs · 3 dir placeholders · 1 upstream-kept · 4 upstream-touched (the former frozen-later row — `corpus/heldout/` — went real when the freeze executed at G3: 298 rows, hashed manifest).
+**132 rows** (99 initial + 31 appended at B2 per §3b + 1 appended at B4: `eval/run_prompt_cases.sh` + 1 appended at session-3: `.github/workflows/ci.yml`). By current state (session-3 reconciliation): 123 real · 1 stub (`docs/REPORT-DRAFT.md`, the G4 deliverable) · 3 dir placeholders · 1 upstream-kept · 4 upstream-touched. 45 rows previously marked stub were flipped to real after a disk audit — their content landed in sessions 1–2 (proven by replay/harness/CI) but the rows were never flipped; the audit criterion is "file exists and carries no TODO(header)". (The former frozen-later row — `corpus/heldout/` — went real when the freeze executed at G3: 298 rows, hashed manifest.)
 By owner: editor-orchestrator 18 · dev-spine 73 · dev-forensics 30 · editor-evalqa 11.
 Note: the 24 §3 slug-named fixture rows were filled real at B4 — they are the *second* independent fixture pair per rule (replay-proven), no longer superseded; §3b rule-id pairs remain the primary evidence.
 
