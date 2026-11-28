@@ -22,3 +22,9 @@ Format per AGENTS.md §8 — append one line per hour:
 - 20:42 ledger: 24 slug rows stub->real (purpose rewritten: second replay-proven pair, superseded annotation dropped), heldout frozen-later->real (298 rows, sha256 prefixes recorded), +1 row eval/run_prompt_cases.sh (evalqa). §10 + verify_ledger EXPECTED_* updated to 131 rows / 77 real / 46 stub / evalqa-11. verify exit 0.
 - 20:42 CI: .github/workflows/ci.yml — stdlib-only evidence path on push/PR: ledger -> compile -> replay (24 pairs) -> harness -> prompt cases -> forensics tests -> freeze-discipline check (must refuse re-roll) -> ledger again. No install step by design.
 - 20:43 next: lane-per-commit series (spine:/forensics:/eval:/orchestrator:) then push to origin.
+
+## H+2 (session 3, orchestrator)
+
+- 19:35 push unblock: previous session's failure root-caused -- env GT/GT2 (fine-grained, 401) were stale; GT3 = classic PAT (repo+workflow scopes, push: true on target) was never tried. Remote main = 6873f16 (session-1 tip), local master 4 commits ahead, fast-forward guaranteed.
+- 19:35 gate: verify_ledger exit 0 (131 rows: 77 real / 46 stub / 3 dir / 1 upstream-kept / 4 upstream-touched). Working tree was clean; this entry is the only change.
+- next: push master -> origin/main (ff-only) with GT3 via one-shot credential helper; then verify remote tip.
