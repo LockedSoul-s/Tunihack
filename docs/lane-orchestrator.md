@@ -28,3 +28,5 @@ Format per AGENTS.md §8 — append one line per hour:
 - 19:35 push unblock: previous session's failure root-caused -- env GT/GT2 (fine-grained, 401) were stale; GT3 = classic PAT (repo+workflow scopes, push: true on target) was never tried. Remote main = 6873f16 (session-1 tip), local master 4 commits ahead, fast-forward guaranteed.
 - 19:35 gate: verify_ledger exit 0 (131 rows: 77 real / 46 stub / 3 dir / 1 upstream-kept / 4 upstream-touched). Working tree was clean; this entry is the only change.
 - next: push master -> origin/main (ff-only) with GT3 via one-shot credential helper; then verify remote tip.
+- 19:40 PUSH LANDED: 6873f16..6118f0f master -> main (ff). Remote tip verified via API = 6118f0f; ci.yml / heldout / EVIDENCE.md all 200 at HEAD. eval/metrics 404 on remote is BY DESIGN (gitignored generated outputs -- judges regenerate via bringup.sh; all 6 metric JSONs present on disk locally).
+- 19:40 housekeeping: local branch renamed master -> main + upstream set to origin/main, so future sessions can plain `git push` (remote default branch was already main). Session-3 close: push pipeline unblocked; ledger 131 rows exit 0; no open blockers.
