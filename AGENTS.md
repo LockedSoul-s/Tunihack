@@ -156,3 +156,16 @@ orchestrator's hourly sync. Do not spin silently; do not widen scope unilaterall
       makes the report incomplete
 - [ ] Presentation emailed to ossec@ensi-uma.tn before the pitch, with repo + video links
 - [ ] Pitch scripted for **5 minutes** (spec says 5 in §5/§9.3, 6 in §8 — plan for 5)
+
+## 10. Environment notes (ops memory)
+
+- Remote `origin` = `github.com/LockedSoul-s/Tunihack.git` (private); default branch
+  is `main`; local branch is `main` with upstream set — plain `git push` works when
+  credentials are available.
+- Push credentials: env `GT3` is the valid classic PAT (scopes `repo` + `workflow`,
+  owner `LockedSoul-s`). Env `GT`/`GT2` are stale fine-grained tokens (401) — do not
+  retry them. Supply the token via a one-shot inline credential helper so it never
+  lands in `.git/config` or logs.
+- `eval/metrics/` and `corpus/dev/` are gitignored generated outputs by design; judges
+  regenerate them via `scripts/bringup.sh`. Never commit them to make the remote
+  "look complete".
