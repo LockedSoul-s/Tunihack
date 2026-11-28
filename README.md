@@ -103,10 +103,10 @@ writes), its gate duties, and its abort-switch behavior.
 **Runtime (Plane B):** the product runs a fixed 4-slot concurrent LLM swarm per
 incident — triage orchestrator + prosecution + defense + content-forensics — and a
 5th prompt, the investigator, runs **strictly after** the swarm resolves. This is a
-design choice (bounded cost, explainable demo), enforced via
-`AISOC_TRIAGE_CONCURRENCY=1` and swarm `max_agents=3`. If you ever want to widen the
-runtime fan-out (AiSOC's default is 5), the design documents still hold — the cap
-was about build-time agents all along.
+design choice (bounded cost, explainable demo), enforced via the env knob
+`AISOC_SWARM_MAX_AGENTS=3` (vendored swarm stock default stays 5; see `.env.example`).
+If you ever want to widen the runtime fan-out, the design documents still hold — the
+cap was about build-time agents all along.
 
 ## Boot order (next 2 hours)
 

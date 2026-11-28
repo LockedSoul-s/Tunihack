@@ -8,6 +8,7 @@ calls it in-process (bounded demo, no extra ports).
 """
 from __future__ import annotations
 
+import base64
 import sys
 from pathlib import Path
 from typing import Any
@@ -21,6 +22,7 @@ import arabizi  # noqa: E402
 import ai_text  # noqa: E402
 import binoculars_scorer  # noqa: E402
 import tunbert_scorer  # noqa: E402
+from features.pdf_meta import extract_pdf_meta, mismatch_score as pdf_mismatch_score  # noqa: E402
 from schemas import (  # noqa: E402
     Signal,
     Verdict,
@@ -140,11 +142,23 @@ def analyze(event: dict[str, Any]) -> dict[str, Any]:
     if age is not None and age < 14:
         signals.append(Signal("S4", "header", f"sender domain only {age} days old",
                               "sender_domain_age_days", "supporting"))
-    am = event.get("attachment_meta") or {}
+    # Attachment facts: extract from raw PDF bytes when supplied (JSON-safe
+    # b64), else take the pre-enriched attachment_meta field. The mismatch
+    # decision is features/pdf_meta.mismatch_score -- the single shared
+    # heuristic (the spine's rule-7 uses the same facts).
     claimed = event.get("claimed_company") or ""
-    if am and claimed:
-        author = str(am.get("author", "")).lower()
-        if author and not any(t in author for t in claimed.lower().split()):
+    meta = event.get("attachment_meta")
+    if not isinstance(meta, dict) or not meta:
+        raw_b64 = event.get("attachment_raw_b64")
+        if isinstance(raw_b64, str) and raw_b64:
+            try:
+                meta = extract_pdf_meta(base64.b64decode(raw_b64, validate=True))
+            except (ValueError, TypeError):
+                meta = None
+        else:
+            meta = None
+    if meta and claimed:
+        if pdf_mismatch_score(meta, claimed).get("mismatch"):
             signals.append(Signal("S5", "attachment",
                                   "PDF author does not match claimed company",
                                   "attachment_meta.author", "supporting"))

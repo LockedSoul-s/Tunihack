@@ -22,6 +22,7 @@ mandatory synthetic labels (AGENTS.md section 4: "every corpus row carries
   "reply_to": "addr",
   "sender_domain_age_days": 6,
   "attachment_meta": { "producer": "...", "author": "...", "created": "..." },
+  "attachment_raw_b64": "base64-encoded raw PDF bytes (optional; forensics extracts attachment_meta from it when the pre-enriched field is absent)",
   "claimed_company": "Ste ... SARL",
   "qr_payload_url": "https://...",
   "history": { "recipient": "...", "sender": "...", "seen": true },

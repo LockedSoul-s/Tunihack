@@ -34,6 +34,21 @@ Secondary honesty notes on the same numbers:
 - FP=0 is partly by construction: the corpus's legitimate classes are the
   ones we wrote FP-traps against. Real mail has long-tail legitimacy we did
   not model (scanned PDFs, thread quoting, forwarded chains).
+- **Pipeline state (session-4)**: `SenderHistory`/`BulkWindow` were
+  in-memory only — a service restart reset first-contact memory mid-campaign
+  and a Rule-12 burst split across the reset stayed under threshold. Now
+  both persist to JSONL (`path=` constructor arg), with tests proving a
+  burst spanning a restart still crosses the threshold and that a fresh
+  deployment never invents memory it does not have. Harness metrics
+  unaffected (the harness drives state explicitly per event).
+- **S5 attachment wiring (session-4)**: the forensics service could only see
+  attachment facts if a caller pre-enriched `attachment_meta`; the
+  `pdf_meta.py` extractor existed but nothing called it. Now `analyze()`
+  extracts from `attachment_raw_b64` when present and the S5 mismatch
+  decision delegates to the shared `pdf_meta.mismatch_score`. No corpus row
+  or fixture carries raw PDF bytes, so all metrics are unchanged (verified
+  by full re-run: replay 12/12, prompts 12/12, harness P=R=1.0/FPR=0 both
+  splits).
 
 ## 2. FP evidence — the trap class
 

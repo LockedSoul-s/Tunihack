@@ -10,10 +10,16 @@ swarm's total spend stays bounded and predictable.
 from __future__ import annotations
 
 import asyncio
+import os
 from dataclasses import dataclass, field
 
 from app.keywords import matched, normalise
 from app.swarm.hypotheses import HYPOTHESES, Hypothesis
+
+# Deployment knob (Foolproof fork): caps the default hypothesis fan-out so a
+# deployment can realize a bounded swarm without touching upstream defaults.
+# Unset, behavior is stock (5) -- upstream tests stay green.
+DEFAULT_MAX_AGENTS = int(os.environ.get("AISOC_SWARM_MAX_AGENTS", "5"))
 
 # A per-agent budget (tokens). Deterministic agents don't spend, but the budget
 # is threaded through so the LLM-backed variant is bounded and the swarm's
@@ -77,11 +83,15 @@ async def run_swarm(
     signal: dict,
     *,
     hypotheses: list[Hypothesis] | None = None,
-    max_agents: int = 5,
+    max_agents: int | None = None,
     per_agent_budget: int = DEFAULT_PER_AGENT_TOKEN_BUDGET,
 ) -> list[HypothesisResult]:
-    """Fan out up to ``max_agents`` hypothesis agents in parallel."""
-    chosen = (hypotheses or HYPOTHESES)[:max_agents]
+    """Fan out up to ``max_agents`` hypothesis agents in parallel.
+
+    ``None`` resolves to DEFAULT_MAX_AGENTS (env: AISOC_SWARM_MAX_AGENTS,
+    stock default 5)."""
+    limit = max_agents if max_agents is not None else DEFAULT_MAX_AGENTS
+    chosen = (hypotheses or HYPOTHESES)[:limit]
     results = await asyncio.gather(*[_agent(h, signal, per_agent_budget) for h in chosen])
     return list(results)
 

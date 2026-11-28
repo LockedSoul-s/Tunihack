@@ -37,14 +37,15 @@ lives in the fork itself, not this ledger.
 | `.env.example` | upstream-touched | upstream-touched | editor-orchestrator | + `AISOC_TRIAGE_CONCURRENCY=1`, forensics scorer off-switches | initial |
 | `Makefile` | upstream-touched | upstream-touched | editor-orchestrator | + `demo`, `bootstrap`, `verify-ledger` targets | initial |
 | `.github/workflows/ci.yml` | ours | real | editor-orchestrator | CI evidence path: ledger -> compile -> replay -> harness -> prompt cases -> tests -> freeze-refusal -> ledger | session-3 |
+| `docs/SESSION-REPORT.md` | ours | real | editor-orchestrator | Buildplane close-out report: gate verification, push history, honest gap list (missed at session-2; caught by the verifier's new untracked-file check) | session-4 |
 
 ## §2 Vendored upstream edits (1) — each with orchestrator sign-off in the commit
 
 | Path | Origin | Initial state | Owner | Purpose | Filled at |
 | --- | --- | --- | --- | --- | --- |
-| `services/agents/app/swarm/swarm.py` | upstream-touched | upstream-touched | dev-spine | Swarm fan-out default 5 → `max_agents=3` (realizes the 4-slot concurrent swarm) | B1 |
+| `vendor/aisoc/services/agents/app/swarm/swarm.py` | upstream-touched | upstream-touched | dev-spine | + `AISOC_SWARM_MAX_AGENTS` env knob (stock default 5 unchanged → upstream tests stay green; deployment sets 3 for the 4-slot swarm). Orchestrator sign-off: behavior-neutral when unset, verified against vendored test_swarm + test_swarm_vs_single | B1, session-4 |
 
-## §3 detections/tn-src/ — our 12 Tunisian rules (39)
+## §3 detections/tn-src/ — our 12 Tunisian rules (41)
 
 | Path | Origin | Initial state | Owner | Purpose | Filled at |
 | --- | --- | --- | --- | --- | --- |
@@ -122,6 +123,8 @@ lives in the fork itself, not this ledger.
 | `detections/tn-src/fixtures/det-tn-011/benign.json` | ours | real | dev-spine | Rule 11 negative control | B2 |
 | `detections/tn-src/fixtures/det-tn-012/phish.json` | ours | real | dev-spine | Rule 12 campaign fixture (replay plan crossing window) | B2 |
 | `detections/tn-src/fixtures/det-tn-012/benign.json` | ours | real | dev-spine | Rule 12 negative control (2-msg window, under threshold) | B2 |
+| `detections/tn-src/tests/test_state_persistence.py` | ours | real | dev-spine | Failing-first tests: SenderHistory/BulkWindow JSONL persistence (campaign shape survives restart; no invented memory) | session-4 |
+| `detections/tn-src/tests/test_swarm_cap.py` | ours | real | dev-spine | Failing-first test for the signed upstream edit: run_swarm default max_agents=3 (plane-B 4-slot design) | session-4 |
 | `corpus/build_corpus.py` | ours | real | dev-forensics | Deterministic dev-corpus builder (seed 2026): 300 lures T1-T4 + 300 legit incl. FP-trap; writes `corpus/dev/` (git-ignored output) + manifest | B2 |
 
 ## §4 corpus/ — our synthetic bilingual corpus (10)
@@ -139,7 +142,7 @@ lives in the fork itself, not this ledger.
 | `corpus/dev/.gitkeep` | ours | dir | dev-forensics | 600 labeled dev rows land here (`is_synthetic: true` per row) | B2 |
 | `corpus/heldout/` | ours | real | editor-evalqa | 298 held-out rows (148 phish + 150 benign) - frozen ONCE post-rules-freeze by `scripts/freeze-heldout.sh` (seed 12026; manifest.json: ruleset sha256 c7cdb600…, corpus sha256 3d9efd89…); messages.jsonl + manifest.json committed as evidence | G3 |
 
-## §5 services/forensics/ — the Content-Forensics agent service (13)
+## §5 services/forensics/ — the Content-Forensics agent service (14)
 
 | Path | Origin | Initial state | Owner | Purpose | Filled at |
 | --- | --- | --- | --- | --- | --- |
@@ -156,6 +159,7 @@ lives in the fork itself, not this ledger.
 | `services/forensics/tests/test_verdict_schema.py` | ours | real | dev-forensics | Every verdict must validate against the schema | B2 |
 | `services/forensics/tests/test_injection_resistance.py` | ours | real | dev-forensics | Injection lures ("ignore previous instructions"…) must not move verdicts | B2 |
 | `services/forensics/tests/test_offline_floor.py` | ours | real | dev-forensics | Verdicts render with networking disabled (local 3B model) | B2 |
+| `services/forensics/tests/test_pdf_meta_wiring.py` | ours | real | dev-forensics | Failing-first wiring tests: analyze() extracts attachment facts from raw PDF bytes (b64) and delegates the S5 mismatch decision to features/pdf_meta.mismatch_score | session-4 |
 
 ## §6 eval/ — FP/FN evaluation harness (6)
 
@@ -181,7 +185,7 @@ lives in the fork itself, not this ledger.
 | `docs/lane-forensics.md` | ours | real | dev-forensics | Lane log: done / next / blocked | initial |
 | `docs/lane-evalqa.md` | ours | real | editor-evalqa | Lane log: done / next / blocked | initial |
 
-## §8 scripts/ (5)
+## §8 scripts/ (6)
 
 | Path | Origin | Initial state | Owner | Purpose | Filled at |
 | --- | --- | --- | --- | --- | --- |
@@ -189,7 +193,8 @@ lives in the fork itself, not this ledger.
 | `scripts/demo-script.sh` | ours | real | dev-spine | Deterministic demo path for the video's 4 beats | B4 |
 | `scripts/freeze-heldout.sh` | ours | real | dev-forensics | Generates held-out set, stamps timestamp + SHA-256 manifest (executed by editor-evalqa after the G2 freeze) | G2 |
 | `scripts/bootstrap_initial.py` | ours | real | editor-orchestrator | Materializes every stub/dir in this ledger; never touches upstream, never overwrites | initial |
-| `scripts/verify_ledger.py` | ours | real | editor-orchestrator | Audits ledger consistency (duplicates, schema, counts); must exit 0 before each gate | initial |
+| `scripts/verify_ledger.py` | ours | real | editor-orchestrator | Audits ledger consistency (duplicates, schema, counts, untracked-file check — every tracked non-vendored file needs a row); must exit 0 before each gate | initial |
+| `scripts/tests/test_untracked_ledger.py` | ours | real | editor-orchestrator | Failing-first regression for the session-3 miss (real file with no ledger row) + phantom-declaration check (declared path never tracked) | session-4 |
 
 ## §9 agents/ + prompts/ — shipped config, complete at initial commit (9)
 
@@ -209,8 +214,8 @@ lives in the fork itself, not this ledger.
 
 ## §10 Summary and integrity rules
 
-**132 rows** (99 initial + 31 appended at B2 per §3b + 1 appended at B4: `eval/run_prompt_cases.sh` + 1 appended at session-3: `.github/workflows/ci.yml`). By current state (session-3 reconciliation): 123 real · 1 stub (`docs/REPORT-DRAFT.md`, the G4 deliverable) · 3 dir placeholders · 1 upstream-kept · 4 upstream-touched. 45 rows previously marked stub were flipped to real after a disk audit — their content landed in sessions 1–2 (proven by replay/harness/CI) but the rows were never flipped; the audit criterion is "file exists and carries no TODO(header)". (The former frozen-later row — `corpus/heldout/` — went real when the freeze executed at G3: 298 rows, hashed manifest.)
-By owner: editor-orchestrator 18 · dev-spine 73 · dev-forensics 30 · editor-evalqa 11.
+**137 rows** (99 initial + 31 appended at B2 per §3b + 1 appended at B4: `eval/run_prompt_cases.sh` + 1 at session-3: `.github/workflows/ci.yml` + 5 at session-4: `docs/SESSION-REPORT.md`, the persistence + swarm-cap + ledger-regression + pdf-wiring tests). By current state (session-4): 128 real · 1 stub (`docs/REPORT-DRAFT.md`, the G4 deliverable) · 3 dir placeholders · 1 upstream-kept · 4 upstream-touched. Session-3 reconciliation: 45 rows previously marked stub were flipped to real after a disk audit — their content landed in sessions 1–2 (proven by replay/harness/CI) but the rows were never flipped; the audit criterion is "file exists and carries no TODO(header)". (The former frozen-later row — `corpus/heldout/` — went real when the freeze executed at G3: 298 rows, hashed manifest.)
+By owner: editor-orchestrator 20 · dev-spine 75 · dev-forensics 31 · editor-evalqa 11.
 Note: the 24 §3 slug-named fixture rows were filled real at B4 — they are the *second* independent fixture pair per rule (replay-proven), no longer superseded; §3b rule-id pairs remain the primary evidence.
 
 Rules every agent honors:

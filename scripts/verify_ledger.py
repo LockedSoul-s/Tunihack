@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
@@ -27,16 +28,18 @@ ORIGINS = {"ours", "upstream-kept", "upstream-touched"}
 STATES = {"real", "stub", "dir", "frozen-later", "upstream-kept", "upstream-touched"}
 OWNERS = {"editor-orchestrator", "dev-spine", "dev-forensics", "editor-evalqa"}
 
-EXPECTED_TOTAL = 132
+EXPECTED_TOTAL = 137
 EXPECTED_STATES = {
-    "real": 123, "stub": 1, "dir": 3,
+    "real": 128, "stub": 1, "dir": 3,
     "upstream-kept": 1, "upstream-touched": 4,
 }  # session-3 reconciliation: 45 stub rows flipped to real after disk audit
   # (content landed in sessions 1-2, rows never flipped); the one remaining
-  # stub is docs/REPORT-DRAFT.md (G4 deliverable, not yet written)
+  # stub is docs/REPORT-DRAFT.md (G4 deliverable, not yet written);
+  # session-4: +SESSION-REPORT row (missed at session-2, +3 new test files
+  # rows appended in the same commit they land, per the ledger rule)
 EXPECTED_OWNERS = {
-    "editor-orchestrator": 18, "dev-spine": 73,
-    "dev-forensics": 30, "editor-evalqa": 11,
+    "editor-orchestrator": 20, "dev-spine": 75,
+    "dev-forensics": 31, "editor-evalqa": 11,
 }
 
 BUNDLE_SHIPPED_REAL = {
@@ -48,6 +51,54 @@ BUNDLE_SHIPPED_REAL = {
     "prompts/hypothesis-defense.md", "prompts/content-forensics.md",
     "prompts/investigator.md",
 }
+
+# Git-tracked trees outside the four-lane ownership model; their files need
+# no ledger row (the vendored fork is disclosed as a whole, not per file).
+VENDORED_PREFIXES = ("vendor/",)
+
+
+def _parse_rows(ledger_path: Path) -> list[str]:
+    """Declared ledger paths, for tests and external audits."""
+    out: list[str] = []
+    for line in ledger_path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("| `"):
+            m = ROW.match(line)
+            if m:
+                out.append(m.group(1).strip())
+    return out
+
+
+def _tracked_repo_files(root: Path) -> set[str]:
+    try:
+        out = subprocess.run(
+            ["git", "ls-files"], cwd=root, capture_output=True, text=True, check=True
+        ).stdout
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return set()  # not a git checkout (e.g. exported bundle): check vacuous
+    return {
+        line for line in out.splitlines()
+        if line and not line.startswith(VENDORED_PREFIXES)
+    }
+
+
+def check_untracked_files(root: Path, rows: list[dict], errors: list[str]) -> None:
+    """Every tracked non-vendored file must carry a ledger row.
+
+    Regression guard for the session-3 miss: ci.yml shipped real with no row
+    and the verifier stayed green because it only counted declared rows.
+    A declared path ending in "/" is a directory row: it covers every tracked
+    file beneath it (e.g. `corpus/heldout/` covers its frozen exports).
+    """
+    exact = {r["path"] for r in rows}
+    prefixes = tuple(p for p in exact if p.endswith("/"))
+
+    def covered(path: str) -> bool:
+        return path in exact or (bool(prefixes) and path.startswith(prefixes))
+
+    for path in sorted(p for p in _tracked_repo_files(root) if not covered(p)):
+        errors.append(
+            f"tracked file has no ledger row (append one in the same commit): {path}"
+        )
 
 
 def main() -> int:
@@ -123,6 +174,8 @@ def main() -> int:
             p = root / r["path"]
             if p.exists() and any(p.iterdir()):
                 warnings.append(f"frozen-later path materialized: {r['path']} — check freeze discipline")
+
+    check_untracked_files(root, rows, errors)
 
     for w in warnings:
         print(f"WARNING: {w}")

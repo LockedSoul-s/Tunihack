@@ -181,15 +181,50 @@ def amount_present(text: str) -> bool:
 
 
 class SenderHistory:
-    """Per-recipient in-memory sender history (per-deployment state).
+    """Per-recipient sender history with optional JSONL persistence.
 
     Honest scope, upstream BEC phrasing: first seen by *this pipeline*, not
-    first email ever. In-memory only -- a restart resets it, and a verdict
-    must never claim longer memory than it has.
+    first email ever. Without `path` it stays in-memory (restart resets it).
+    With `path`, entries survive restarts as JSONL rows labeled
+    `kind: sender_history`; load errors degrade to in-memory rather than
+    inventing memory the deployment does not have.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, path: Path | str | None = None) -> None:
+        self.path = Path(path) if path is not None else None
         self._seen: dict[tuple[str, str], float] = {}
+        if self.path is not None:
+            self._load()
+
+    def _load(self) -> None:
+        if not self.path.exists():
+            return
+        try:
+            for line in self.path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if row.get("kind") == "sender_history":
+                    key = (str(row.get("recipient", "")).lower(),
+                           str(row.get("sender", "")).lower())
+                    self._seen[key] = float(row.get("ts", 0.0))
+        except OSError:
+            pass  # unreadable state degrades to in-memory, never invents memory
+
+    def _persist(self, recipient: str, sender: str, ts: float) -> None:
+        if self.path is None:
+            return
+        row = {"kind": "sender_history", "recipient": recipient,
+               "sender": sender, "ts": ts}
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        except OSError:
+            pass
 
     def first_contact(self, recipient: str, sender: str, *, now: float | None = None) -> bool:
         if not recipient or not sender:
@@ -199,6 +234,7 @@ class SenderHistory:
         if key in self._seen:
             return False
         self._seen[key] = t
+        self._persist(recipient.lower(), sender.lower(), t)
         return True
 
 
@@ -209,19 +245,59 @@ class BulkWindow:
     the window and the flag fires when >= N entries in the same band with
     >= M distinct recipients arrived within T seconds -- including the
     arriving message itself, so a replay of N messages in order proves it.
+    With `path`, deliveries persist as JSONL rows (`kind: bulk_delivery`)
+    so a campaign burst spanning a restart still crosses the threshold.
     """
 
-    def __init__(self, *, n_messages: int = 5, m_recipients: int = 3, window_s: int = 1800, band_bits: int = 6) -> None:
+    def __init__(self, *, n_messages: int = 5, m_recipients: int = 3, window_s: int = 1800, band_bits: int = 6, path: Path | str | None = None) -> None:
         self.n, self.m, self.window = n_messages, m_recipients, window_s
         self.band_bits = band_bits
+        self.path = Path(path) if path is not None else None
         self._events: dict[int, list[tuple[float, str]]] = {}
+        if self.path is not None:
+            self._load()
+
+    def _band_of_text(self, text: str) -> int:
+        return _simhash_band(text or "", self.band_bits)
+
+    def _load(self) -> None:
+        if not self.path.exists():
+            return
+        try:
+            for line in self.path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    row = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if row.get("kind") == "bulk_delivery":
+                    bucket = self._events.setdefault(int(row.get("band", 0)), [])
+                    bucket.append((float(row.get("ts", 0.0)),
+                                   str(row.get("recipient", "")).lower()))
+        except OSError:
+            pass
+
+    def _persist(self, band: int, ts: float, recipient: str) -> None:
+        if self.path is None:
+            return
+        row = {"kind": "bulk_delivery", "band": band, "ts": ts,
+               "recipient": recipient}
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            with self.path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        except OSError:
+            pass
 
     def observe(self, text: str, recipient: str, *, now: float | None = None) -> bool:
         t = time.time() if now is None else now
-        band = _simhash_band(text or "", self.band_bits)
+        band = self._band_of_text(text)
         bucket = self._events.setdefault(band, [])
         bucket[:] = [(ts, rc) for ts, rc in bucket if t - ts <= self.window]
-        bucket.append((t, recipient.lower()))
+        rcpt = recipient.lower()
+        bucket.append((t, rcpt))
+        self._persist(band, t, rcpt)
         if len(bucket) > 512:
             bucket[:] = bucket[-512:]
         distinct = len({rc for _ts, rc in bucket})

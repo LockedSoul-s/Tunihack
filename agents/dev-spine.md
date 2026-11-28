@@ -18,7 +18,7 @@ agent plane — with the offline local-model floor proven on the demo laptop.
   and `detections/tn-src/seeds/tn-seeds.txt` (seed domain list: Tunisian banks,
   ministries, public institutions, major ISPs — built from public web at build time;
   every entry sourced, no invented domains).
-- Spine config: `AISOC_TRIAGE_CONCURRENCY=1`, swarm `max_agents=3`, tenant defaults,
+- Spine config: `AISOC_SWARM_MAX_AGENTS=3` (env knob; stock default 5 stays upstream-green), tenant defaults,
   suppression config file (proposals from evalqa land here via patch request).
 
 ## The 12 rules (name · logic sketch · severity)

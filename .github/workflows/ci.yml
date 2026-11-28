@@ -44,6 +44,13 @@ jobs:
           python services/forensics/tests/test_verdict_schema.py
           python services/forensics/tests/test_injection_resistance.py
           python services/forensics/tests/test_offline_floor.py
+          python services/forensics/tests/test_pdf_meta_wiring.py
+
+      - name: Spine + governance unit tests (persistence, swarm cap, ledger regression)
+        run: |
+          python detections/tn-src/tests/test_state_persistence.py
+          python detections/tn-src/tests/test_swarm_cap.py
+          python scripts/tests/test_untracked_ledger.py
 
       - name: Held-out freeze discipline (must refuse re-freeze)
         run: |
