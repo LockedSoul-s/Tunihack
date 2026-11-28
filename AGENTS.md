@@ -170,3 +170,13 @@ orchestrator's hourly sync. Do not spin silently; do not widen scope unilaterall
 - `eval/metrics/` and `corpus/dev/` are gitignored generated outputs by design; judges
   regenerate them via `scripts/bringup.sh`. Never commit them to make the remote
   "look complete".
+- **Docker in this sandbox (session-4, do not rediscover):** dockerd starts only as
+  `sudo dockerd --iptables=false --ip6tables=false --bridge=none --storage-driver=vfs --feature containerd-snapshotter=false`
+  (plain `sudo dockerd` dies: no `CAP_NET_ADMIN` for iptables/nft). Even then it
+  cannot extract or run any image — `CAP_SYS_ADMIN`/unshare denied (`operation not
+  permitted` at overlayfs bind-mount, `unshare: operation not permitted` on vfs).
+  Conclusion: 16-container `make up` is impossible **in this sandbox** (kernel
+  capabilities, not RAM); run it on a capability-enabled machine or any dev laptop.
+  `aisoc-sandbox 0.1.0` is real on PyPI (verified by wheel download) = genuine G1
+  fallback. `bringup.sh` now probes with `docker run hello-world`, so a
+  daemon-without-container-runtime skips honestly.

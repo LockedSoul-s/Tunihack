@@ -48,11 +48,20 @@ step "ledger consistency"
 python scripts/verify_ledger.py
 
 step "vendored AiSOC stack (docker demo path -- OPTIONAL)"
+docker_ok=0
 if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
+    # Deeper probe: a daemon that answers but cannot extract/run images
+    # (capability-restricted sandbox kernels: no CAP_SYS_ADMIN/unshare)
+    # must not be reported as usable.
+    if docker run --rm hello-world >/dev/null 2>&1; then
+        docker_ok=1
+    fi
+fi
+if [ "$docker_ok" -eq 1 ]; then
     echo "    docker available; full stack via: cd vendor/aisoc && make up"
     echo "    (not started by bringup -- the evidence path above is already green)"
 else
-    echo "    docker unavailable -> stack demo honestly SKIPPED (no silent failure)."
+    echo "    docker unavailable or unable to run containers -> stack demo honestly SKIPPED (no silent failure)."
     echo "    Every artifact this repo grades on (rules/replay/harness/tests/ledger) ran above."
 fi
 
