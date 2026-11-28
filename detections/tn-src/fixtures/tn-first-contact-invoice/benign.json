@@ -1,0 +1,12 @@
+{
+  "event_type": "email",
+  "sender_email": "compta@fournisseur-partenaire.com",
+  "recipient_email": "finances@societe.tn",
+  "history": {
+    "recipient": "finances@societe.tn",
+    "sender": "compta@fournisseur-partenaire.com",
+    "seen": true
+  },
+  "subject": "Facture F-2026-140",
+  "body": "La facture F-2026-140 de 1.150 TND est jointe, echeance le 20/12."
+}

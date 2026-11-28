@@ -1,0 +1,12 @@
+{
+  "event_type": "email",
+  "sender_email": "billing@ste-nouvelle-dz.com",
+  "recipient_email": "finances@societe.tn",
+  "history": {
+    "recipient": "finances@societe.tn",
+    "sender": "billing@ste-nouvelle-dz.com",
+    "seen": false
+  },
+  "subject": "Facture proforma 2026-447 a regler",
+  "body": "Bonjour, premiya: facture proforma 2026-447 de 11.300 TND a regler avant vendredi."
+}

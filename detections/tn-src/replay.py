@@ -94,26 +94,66 @@ def replay_rule(engine, seeds: list[str], rule_id: str) -> dict:
     }
 
 
+def replay_slug(engine, seeds: list[str], slug: str, rule_id: str) -> dict:
+    """Prove the slug-named fixture pair (second, independent example per rule).
+
+    The det-tn-XXX pairs are the primary evidence; each slug pair is a
+    *different* phish/benign example (more mixed/arabizi wording) so a rule
+    proven on one text does not silently depend on that one text.
+    """
+    d = FIXTURES / slug
+    phish = json.loads((d / "phish.json").read_text(encoding="utf-8"))
+    benign = json.loads((d / "benign.json").read_text(encoding="utf-8"))
+
+    phish_hits = [h.rule_id for h in tp.run_event(
+        phish, engine, seeds, history=_load_history(phish), bulk=_load_bulk(phish))]
+    benign_hits = [h.rule_id for h in tp.run_event(
+        benign, engine, seeds, history=_load_history(benign), bulk=_load_bulk(benign))]
+
+    fired = rule_id in phish_hits or (rule_id == "det-tn-012" and _bulk_fired(phish))
+    silent = rule_id not in benign_hits and not (rule_id == "det-tn-012" and _bulk_fired(benign))
+    return {
+        "rule_id": rule_id,
+        "slug": slug,
+        "phish_fired": fired,
+        "benign_silent": silent,
+        "pass": fired and silent,
+        "phish_hits": phish_hits,
+        "benign_hits": benign_hits,
+    }
+
+
 def main() -> int:
     engine, rule_count = tp.load_engine()
     seeds = tp.load_seeds()
     compiled = json.loads(tp.COMPILED_PATH.read_text(encoding="utf-8"))
     rule_ids = [r["id"] for r in compiled["rules"]]
+    id2slug = {r["id"]: r["slug"] for r in compiled["rules"]}
 
     missing = [rid for rid in rule_ids if not (FIXTURES / rid / "phish.json").exists()]
     if missing:
         print(f"FAIL: fixture pairs missing for {missing}")
         return 2
+    missing_slug = [s for s in id2slug.values() if not (FIXTURES / s / "phish.json").exists()]
+    if missing_slug:
+        print(f"FAIL: slug fixture pairs missing for {missing_slug}")
+        return 2
 
     results = [replay_rule(engine, seeds, rid) for rid in rule_ids]
+    slug_results = [replay_slug(engine, seeds, id2slug[rid], rid) for rid in rule_ids]
     passed = sum(1 for r in results if r["pass"])
+    slug_passed = sum(1 for r in slug_results if r["pass"])
     report = {
         "engine_rule_count": rule_count,
         "seeds_active": len(seeds),
         "rules_total": len(rule_ids),
         "rules_proven": passed,
         "all_pass": passed == len(rule_ids),
+        "slug_pairs_total": len(slug_results),
+        "slug_pairs_proven": slug_passed,
+        "slug_all_pass": slug_passed == len(slug_results),
         "results": results,
+        "slug_results": slug_results,
     }
     REPORT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -124,10 +164,18 @@ def main() -> int:
             f"phish_hits={r['phish_hits']} benign_hits={r['benign_hits']}"
         )
         print(f"[{mark}] {r['rule_id']}{extra}")
+    for r in slug_results:
+        mark = "PASS" if r["pass"] else "FAIL"
+        extra = "" if r["pass"] else (
+            f"  phish_fired={r['phish_fired']} benign_silent={r['benign_silent']} "
+            f"phish_hits={r['phish_hits']} benign_hits={r['benign_hits']}"
+        )
+        print(f"[{mark}] slug:{r['slug']}{extra}")
     print(f"\n{passed}/{len(rule_ids)} rules proven through the real engine "
           f"(stock+tn ruleset, seeds={len(seeds)})")
+    print(f"{slug_passed}/{len(slug_results)} slug pairs proven (independent second examples)")
     print(f"report -> {REPORT.relative_to(REPORT.parent.parent.parent.parent)}")
-    return 0 if report["all_pass"] else 1
+    return 0 if report["all_pass"] and report["slug_all_pass"] else 1
 
 
 if __name__ == "__main__":

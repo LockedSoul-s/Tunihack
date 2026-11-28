@@ -1,0 +1,8 @@
+{
+  "event_type": "email",
+  "sender_email": "newsletter@poste.tn",
+  "sender_domain_age_days": 3125,
+  "recipient_email": "achats@societe.tn",
+  "subject": "Nouveautes services postaux",
+  "body": "Decouvrez les nouveaux services e-dinar de La Poste Tunisienne ce mois-ci."
+}

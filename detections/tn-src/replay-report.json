@@ -4,6 +4,9 @@
   "rules_total": 12,
   "rules_proven": 12,
   "all_pass": true,
+  "slug_pairs_total": 12,
+  "slug_pairs_proven": 12,
+  "slug_all_pass": true,
   "results": [
     {
       "rule_id": "det-tn-001",
@@ -119,6 +122,143 @@
     },
     {
       "rule_id": "det-tn-012",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-012"
+      ],
+      "benign_hits": []
+    }
+  ],
+  "slug_results": [
+    {
+      "rule_id": "det-tn-001",
+      "slug": "tn-sender-domain-typosquat",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-001"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-002",
+      "slug": "tn-domain-young",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-001",
+        "det-tn-002"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-003",
+      "slug": "tn-spf-pass-but-typosquat",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-001",
+        "det-tn-003"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-004",
+      "slug": "tn-payment-redirect-request",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-004"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-005",
+      "slug": "tn-replyto-mismatch",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-005"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-006",
+      "slug": "tn-credential-post-external",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-001",
+        "det-tn-006"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-007",
+      "slug": "tn-invoice-attachment-mismatch",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-007"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-008",
+      "slug": "tn-first-contact-invoice",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-008"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-009",
+      "slug": "tn-sms-sender-spoof",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-009"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-010",
+      "slug": "tn-qr-payment-redirect",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-010"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-011",
+      "slug": "tn-urgency-authority-pattern",
+      "phish_fired": true,
+      "benign_silent": true,
+      "pass": true,
+      "phish_hits": [
+        "det-tn-011"
+      ],
+      "benign_hits": []
+    },
+    {
+      "rule_id": "det-tn-012",
+      "slug": "tn-bulk-similar-lures",
       "phish_fired": true,
       "benign_silent": true,
       "pass": true,

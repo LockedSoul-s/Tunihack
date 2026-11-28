@@ -1,0 +1,10 @@
+{
+  "event_type": "email",
+  "sender_email": "no-reply@attijaribank-secure.com",
+  "headers": {
+    "authentication-results": "spf=pass smtp.mailfrom=attijaribank-secure.com; dmarc=pass header.from=attijaribank-secure.com"
+  },
+  "recipient_email": "dsi@societe.tn",
+  "subject": "Attijari Mobile: verification requise",
+  "body": "Ta2ked compte mte3ek: votre compte Attijari doit etre verifie avant minuit. https://attijaribank-secure.com/verify"
+}

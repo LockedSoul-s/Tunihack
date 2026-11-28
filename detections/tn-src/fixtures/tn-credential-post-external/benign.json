@@ -1,0 +1,10 @@
+{
+  "event_type": "email",
+  "sender_email": "no-reply@bna.tn",
+  "allowlisted_hosts": [
+    "portail.bna.tn"
+  ],
+  "recipient_email": "rh@societe.tn",
+  "subject": "Reinitialisation de votre mot de passe BNA",
+  "body": "<form action='https://portail.bna.tn/reset'><input name='user'><input type='password' name='mot de passe'></form> Suivez ce lien officiel pour reinitialiser votre mot de passe."
+}

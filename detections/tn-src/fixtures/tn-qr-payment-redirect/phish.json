@@ -1,0 +1,8 @@
+{
+  "event_type": "email",
+  "sender_email": "caisse@magasin-benamour.tn",
+  "qr_payload_url": "https://pay-d17-express.com/qr/8842",
+  "recipient_email": "client@societe.tn",
+  "subject": "Payez votre solde D17 par QR",
+  "body": "Solde restant 450 TND. Scannez le QR ci-joint pour regler tawa."
+}

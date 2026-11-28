@@ -1,0 +1,8 @@
+{
+  "event_type": "email",
+  "sender_email": "service@poste.tn",
+  "qr_payload_url": "https://e-dinar.poste.tn/qr/7701",
+  "recipient_email": "client@societe.tn",
+  "subject": "Recharge e-dinar par QR",
+  "body": "Rechargez votre compte e-dinar (montant 50 TND) en scannant le QR officiel."
+}

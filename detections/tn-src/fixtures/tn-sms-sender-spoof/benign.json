@@ -1,0 +1,8 @@
+{
+  "event_type": "sms",
+  "sender_id": "STB",
+  "sms_sender_claims_bank": true,
+  "recipient_phone": "+21698765432",
+  "subject": "",
+  "body": "Notification STB: votre releve est disponible sur https://stb.com.tn/verifier"
+}

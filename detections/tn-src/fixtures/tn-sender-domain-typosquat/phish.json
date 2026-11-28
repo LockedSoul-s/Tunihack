@@ -1,0 +1,7 @@
+{
+  "event_type": "email",
+  "sender_email": "service@biat-secure.tn",
+  "recipient_email": "tresorerie@societe.tn",
+  "subject": "Mise a jour de votre acces BIAT Net",
+  "body": "Votre acces BIAT Net expire 3ajel. Confirmez vos informations sur https://biat-secure.tn/login ghir tawa."
+}
