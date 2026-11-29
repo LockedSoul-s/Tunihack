@@ -2,6 +2,7 @@
 # stack.sh -- run the containerized AiSOC stack with our Sysmon additions.
 #   scripts/stack.sh up       build merged ruleset overlay, start the core stack (docker)
 #   scripts/stack.sh feed     push the sample Sysmon events into ingest
+#   scripts/stack.sh publish  run our triage on the samples; post debate+forensics as case notes
 #   scripts/stack.sh token    print an ingest token
 #   scripts/stack.sh status|logs|down
 set -euo pipefail
@@ -47,5 +48,9 @@ case "$cmd" in
     token="$(amake --no-print-directory -s ingest-token ARGS=--quiet 2>/dev/null | tail -n1)"
     [ -n "$token" ] || { echo "FAIL: could not mint an ingest token (is the stack up? scripts/stack.sh status)"; exit 1; }
     AISOC_INGEST_TOKEN="$token" "$PY" "$ROOT/services/sysmon_triage/feed.py" "$@" ;;
+  publish)
+    tok="$(amake --no-print-directory -s api-token ARGS=--quiet 2>/dev/null | tail -n1)"
+    [ -n "$tok" ] || { echo "FAIL: could not mint an API token (has bootstrap run? scripts/stack.sh status)"; exit 1; }
+    AISOC_API_TOKEN="$tok" "$PY" "$ROOT/services/sysmon_triage/publish.py" "$@" ;;
   *) sed -n 2,7p "${BASH_SOURCE[0]}" ;;
 esac
