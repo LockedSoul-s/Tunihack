@@ -27,10 +27,10 @@ def patch_serve(src: str) -> str:
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
-    for svc in ("api", "agents"):
+    for svc in ("api", "agents", "connectors"):
         src = (ROOT / f"vendor/aisoc/services/{svc}/app/scripts/serve.py").read_text(encoding="utf-8")
         (OUT / f"serve_{svc}.py").write_text(patch_serve(src), encoding="utf-8")
-    print("no-ipv6 patches: serve_api.py, serve_agents.py (realtime is patched by sed at start)")
+    print("no-ipv6 patches: serve_api.py, serve_agents.py, serve_connectors.py (realtime is patched by sed at start)")
     return 0
 
 

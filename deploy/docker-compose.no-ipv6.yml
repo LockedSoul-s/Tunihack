@@ -4,6 +4,9 @@ services:
   api:
     volumes:
       - ${FOOLPROOF_GENERATED:?run via scripts/stack.sh}/serve_api.py:/app/app/scripts/serve.py:ro
+  connectors:
+    volumes:
+      - ${FOOLPROOF_GENERATED:?run via scripts/stack.sh}/serve_connectors.py:/app/app/scripts/serve.py:ro
   agents:
     volumes:
       - ${FOOLPROOF_GENERATED:?run via scripts/stack.sh}/serve_agents.py:/app/app/scripts/serve.py:ro

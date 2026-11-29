@@ -41,9 +41,11 @@ case "$cmd" in
   down)   amake down "$@" ;;
   status) amake status ;;
   logs)   (cd "$AISOC" && docker compose -f docker-compose.yml -f "$OVERLAY"$EXTRA logs -f --tail=100 "${@:-fusion}") ;;
-  token)  amake ingest-token ARGS=--quiet ;;
+  token)  amake --no-print-directory -s ingest-token ARGS=--quiet ;;
   feed)
-    token="$(amake ingest-token ARGS=--quiet 2>/dev/null | tail -n1)"
+    # -s/--no-print-directory: make's own "Leaving directory" line must not become the token.
+    token="$(amake --no-print-directory -s ingest-token ARGS=--quiet 2>/dev/null | tail -n1)"
+    [ -n "$token" ] || { echo "FAIL: could not mint an ingest token (is the stack up? scripts/stack.sh status)"; exit 1; }
     AISOC_INGEST_TOKEN="$token" "$PY" "$ROOT/services/sysmon_triage/feed.py" "$@" ;;
   *) sed -n 2,7p "${BASH_SOURCE[0]}" ;;
 esac
