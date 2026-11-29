@@ -45,11 +45,20 @@ make stack-feed      # pushes 9 sample Sysmon events into ingest (connector_type
 Then open the console (`http://localhost:3000`, the address `make up` prints; the admin
 password is printed once by AiSOC's `bootstrap`) → **Alerts**. `make stack-down` stops it.
 
-> **Verified vs not.** The overlay builds and `docker compose config` validates against
-> AiSOC's real compose file (the mount lands on `/app/app/data/detection_ruleset.json`).
-> The containers themselves have **not been started by us** — the authoring sandbox had no
-> usable Docker daemon. If `stack-feed` is accepted but nothing alerts, `scripts/stack.sh logs fusion`
-> and `make -C vendor/aisoc doctor` are the first stops.
+> **Verified vs not.** Booted and tested end to end in a Linux sandbox (Docker 29, 15 GB RAM):
+> all 16 containers start, `stack-feed` is accepted by ingest (9/9), alerts appear in the console and
+> API, and **`det-sysmon-001` fires inside the `fusion` container** (the mounted ruleset works).
+> Observed behaviour worth knowing: ingest raises a generic alert for *every* `windows_event`
+> event (a Notepad launch included); rule hits add named, higher-severity alerts on top. Separating
+> benign from malicious is the triage layer's job, so the console alone will not look "quiet".
+> **Not verified:** the agent funnel's LLM triage inside the containers (needs the local model
+> pulled) and our offline verdict logic inside them (it runs only in the offline pipeline).
+>
+> **Hosts without kernel IPv6** (some minimal VMs/sandboxes; not Docker Desktop, not typical Linux):
+> upstream's port probe and the `api`/`agents`/`connectors`/`realtime` services hardcode an IPv6 `::`
+> bind and fail. Use `NO_IPV6=1 make stack-up` (and `NO_IPV6=1 scripts/stack.sh feed`): it mounts
+> IPv4-only entrypoints generated from the vendored sources. You should not need it.
+> If something fails: `scripts/stack.sh logs fusion`, `make -C vendor/aisoc doctor`.
 
 ## Run it without Docker (fast check, same engine)
 
