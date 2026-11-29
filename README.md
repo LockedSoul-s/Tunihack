@@ -141,4 +141,5 @@ verified: see `NOTICE.md`.
   the remaining labels) is not done yet.
 
 Layout: `services/sysmon_triage/` (code, 46 tests, samples) · `deploy/` · `scripts/` · `prompts/` ·
-`docs/` (`FINDINGS.md`, `LOCAL-RUN.md`) · `vendor/aisoc/` (upstream, modified as listed in `NOTICE.md`).
+`tools/slice_card/` (card slicing) · `docs/` (`HANDOFF.md`: **start here to continue the work**, `FINDINGS.md`,
+`LOCAL-RUN.md`) · `AGENTS.md` · `vendor/aisoc/` (upstream, modified as listed in `NOTICE.md`).
