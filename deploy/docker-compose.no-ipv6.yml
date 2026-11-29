@@ -1,0 +1,11 @@
+# OPT-IN overlay for hosts whose kernel has NO IPv6 (see build_no_ipv6_patches.py).
+# Not needed on normal Docker hosts. Enabled by `NO_IPV6=1 scripts/stack.sh up`.
+services:
+  api:
+    volumes:
+      - ${FOOLPROOF_GENERATED:?run via scripts/stack.sh}/serve_api.py:/app/app/scripts/serve.py:ro
+  agents:
+    volumes:
+      - ${FOOLPROOF_GENERATED:?run via scripts/stack.sh}/serve_agents.py:/app/app/scripts/serve.py:ro
+  realtime:
+    command: ["sh", "-c", "sed -i \"s/listen(PORT, '::'/listen(PORT, '0.0.0.0'/\" dist/index.js && exec node dist/index.js"]

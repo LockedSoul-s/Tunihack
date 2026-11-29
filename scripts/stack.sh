@@ -17,9 +17,17 @@ docker info >/dev/null 2>&1 || { echo "FAIL: docker daemon not reachable (is Doc
 # would resolve to OUR root and look for .env/.env.example there. Point them home.
 export AISOC_REPO_ROOT="$AISOC"
 export FOOLPROOF_RULESET="$ROOT/deploy/generated/detection_ruleset.json"
+export FOOLPROOF_GENERATED="$ROOT/deploy/generated"
+# NO_IPV6=1: host kernel has no IPv6 -> api/agents/realtime would crash-loop on their '::' bind.
+EXTRA=""
+if [ "${NO_IPV6:-0}" = "1" ]; then
+  "$PY" "$ROOT/deploy/build_no_ipv6_patches.py"
+  EXTRA=" -f $ROOT/deploy/docker-compose.no-ipv6.yml"
+  SKIP_PORT_CHECK=1
+fi
 # Same recursive-shell trick vendor/aisoc/Makefile uses so a port-conflict overlay
 # generated DURING `make up` is still picked up.
-COMPOSE_CMD='docker compose -f docker-compose.yml $(shell test -f docker-compose.ports.yml && printf -- "-f docker-compose.ports.yml") -f '"$OVERLAY"
+COMPOSE_CMD='docker compose -f docker-compose.yml $(shell test -f docker-compose.ports.yml && printf -- "-f docker-compose.ports.yml") -f '"$OVERLAY$EXTRA"
 # SKIP_PORT_CHECK=1: for hosts whose kernel has no IPv6. Upstream's port probe treats the
 # EAFNOSUPPORT from creating an AF_INET6 socket as "port held", so it concludes every port
 # is taken and `make up` aborts. Only the conflict *auto-remap* is skipped; compose still
@@ -32,7 +40,7 @@ case "$cmd" in
   up)     "$PY" "$ROOT/deploy/build_ruleset_overlay.py"; amake up "$@" ;;
   down)   amake down "$@" ;;
   status) amake status ;;
-  logs)   (cd "$AISOC" && docker compose -f docker-compose.yml -f "$OVERLAY" logs -f --tail=100 "${@:-fusion}") ;;
+  logs)   (cd "$AISOC" && docker compose -f docker-compose.yml -f "$OVERLAY"$EXTRA logs -f --tail=100 "${@:-fusion}") ;;
   token)  amake ingest-token ARGS=--quiet ;;
   feed)
     token="$(amake ingest-token ARGS=--quiet 2>/dev/null | tail -n1)"
