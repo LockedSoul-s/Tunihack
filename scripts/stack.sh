@@ -13,11 +13,19 @@ OVERLAY="$ROOT/deploy/docker-compose.foolproof.yml"
 command -v docker >/dev/null 2>&1 || { echo "FAIL: docker not found. Install Docker (>= 24, compose v2)."; exit 1; }
 docker info >/dev/null 2>&1 || { echo "FAIL: docker daemon not reachable (is Docker Desktop / the service running?)"; exit 1; }
 
+# vendor/aisoc sits INSIDE our git repo, so its scripts' `git rev-parse --show-toplevel`
+# would resolve to OUR root and look for .env/.env.example there. Point them home.
+export AISOC_REPO_ROOT="$AISOC"
 export FOOLPROOF_RULESET="$ROOT/deploy/generated/detection_ruleset.json"
 # Same recursive-shell trick vendor/aisoc/Makefile uses so a port-conflict overlay
 # generated DURING `make up` is still picked up.
 COMPOSE_CMD='docker compose -f docker-compose.yml $(shell test -f docker-compose.ports.yml && printf -- "-f docker-compose.ports.yml") -f '"$OVERLAY"
-amake() { make -C "$AISOC" "$@" COMPOSE="$COMPOSE_CMD"; }
+# SKIP_PORT_CHECK=1: for hosts whose kernel has no IPv6. Upstream's port probe treats the
+# EAFNOSUPPORT from creating an AF_INET6 socket as "port held", so it concludes every port
+# is taken and `make up` aborts. Only the conflict *auto-remap* is skipped; compose still
+# fails loudly on a real conflict.
+SKIP=""; [ "${SKIP_PORT_CHECK:-0}" = "1" ] && SKIP="-o _ports"
+amake() { make -C "$AISOC" $SKIP "$@" COMPOSE="$COMPOSE_CMD"; }
 
 cmd="${1:-help}"; shift || true
 case "$cmd" in
