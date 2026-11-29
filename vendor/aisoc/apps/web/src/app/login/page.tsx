@@ -25,6 +25,9 @@ import {
   type MfaEnrollment,
 } from '@/lib/api';
 import { isDemoMode } from '@/lib/demoMode';
+import { FogBackdrop } from '@/components/foolproof/FogBackdrop';
+import { FoolCard3D } from '@/components/foolproof/FoolCard3D';
+import { FoolMark } from '@/components/foolproof/FoolMark';
 
 type Phase = 'idle' | 'pending' | 'success' | 'error';
 
@@ -214,36 +217,27 @@ async function landingRoute(requested: string): Promise<string> {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 antialiased flex flex-col">
+    <>
+    <FogBackdrop />
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 antialiased flex flex-col fp-shell">
       <div className="flex-1 flex items-center justify-center px-6 py-16">
         <div className="w-full max-w-md">
           {/* Brand */}
           <div className="flex flex-col items-center text-center mb-10">
+            <FoolCard3D className="hidden md:flex justify-center mb-8" />
             <Link
               href="/"
-              className="w-14 h-14 rounded-2xl bg-indigo-600 flex items-center justify-center mb-5 hover:bg-indigo-500 transition"
-              aria-label="Back to AiSOC home"
+              className="w-14 h-14 rounded-2xl bg-brand-600/20 border border-brand-500/40 text-brand-300 flex items-center justify-center mb-5 hover:bg-brand-600/30 transition"
+              aria-label="Back to Foolproof home"
             >
-              <svg
-                className="w-8 h-8 text-white"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.75}
-                  d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
-                />
-              </svg>
+              <FoolMark className="w-8 h-8" />
             </Link>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Sign in to AiSOC
+            <h1 className="fp-display text-3xl font-semibold tracking-wide">
+              Sign in to <span className="fp-gilded">Foolproof</span>
             </h1>
             <p className="text-sm text-zinc-400 mt-2 leading-relaxed">
-              Open-source AI SOC console. Sign in with your tenant&rsquo;s
-              account.
+              Beyond the gray fog, nothing stays hidden. Sign in with your
+              tenant&rsquo;s account.
             </p>
           </div>
 
@@ -531,10 +525,11 @@ async function landingRoute(requested: string): Promise<string> {
 
       <div className="px-6 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 text-center">
         <p className="text-[10px] text-zinc-700 uppercase tracking-widest">
-          AiSOC · MIT-licensed · Open-source AI SOC
+          Foolproof · built on AiSOC · MIT-licensed
         </p>
       </div>
     </div>
+    </>
   );
 }
 
