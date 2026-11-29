@@ -16,6 +16,9 @@ step "vendored engine + swarm present"
 step "Sysmon triage tests"
 "$PY" services/sysmon_triage/tests/test_sysmon_triage.py
 
+step "LLM debate + forensics: guardrail tests (scripted fake model, no network)"
+"$PY" services/sysmon_triage/tests/test_llm_agents.py
+
 step "sample events: engine -> swarm -> debate -> verdict"
 "$PY" services/sysmon_triage/pipeline.py services/sysmon_triage/samples/sysmon_events.jsonl
 

@@ -21,6 +21,29 @@ Each item was reproduced locally; items marked **test** have a regression test i
    at `suspicious`. Forensics can raise a case with no rule hit ("possible detection gap") but
    never close one. **test**
 
+## The LLM layer (`agents.py`, `llm.py`)
+
+The role prompts in `prompts/` are executed by an LLM, but **the LLM is treated as an untrusted analyst, not
+the judge**. This is not theoretical: the stack's local `llama3.2:3b` described
+`vssadmin delete shadows /all /quiet` as a possible maintenance event. Guardrails, each isolated by a test
+that fails when the guardrail is removed (mutation-checked):
+
+- **Grounding.** Every evidence item must quote a verbatim substring of the event field it cites. Ungrounded
+  items are dropped and the specialist's score is capped by how many survive (0 -> 0.15, 1 -> 0.5).
+- **Anchors.** Only a quote from a field the attacker does not control like a command line
+  (`ParentImage`, `Image`, `User`...) can clear a high-severity hit. "scheduled backup" typed into a
+  `CommandLine` is not an anchor.
+- **Matrix in code.** The orchestrator's decision matrix is applied by code, not by a model.
+- **Floor always runs.** Rules + swarm + heuristic forensics run first; a boring event costs no model call;
+  with no rule hit the LLM can raise to `suspicious` but never escalate to `malicious`.
+- **Degrade.** An invalid or timed-out specialist is `degraded`; the verdict is capped at `suspicious`.
+- **Our decoder wins.** The model's decoding of an `-enc` payload is never shown when we could decode it.
+
+Model choice: no trustworthy ~3B defensive-cyber model was found. The smallest dedicated ones are 8B
+(Cisco Foundation-Sec-8B, Apache-2.0; Trend Micro Llama-Primus, research-use-only; CyberPal starts at 4B,
+release only promised). Their weights sit on Hugging Face, which the authoring sandbox cannot reach, so the
+general-purpose `llama3.2:3b-instruct` stays the default. Set `FOOLPROOF_LLM_MODEL` to swap in a stronger one.
+
 ## Open
 
 - Roster lacks ingress-tool-transfer/dropper, persistence and defense-evasion hypotheses.

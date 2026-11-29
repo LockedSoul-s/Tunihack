@@ -33,45 +33,63 @@ def _bar(score: float, width: int = 20) -> str:
     return "█" * n + "░" * (width - n)
 
 
-def render_note(v: dict) -> str:
+NOTE_MAX = 235     # the console timeline cuts a note at ~250 chars and collapses line breaks
+
+
+def _clip(text: str, n: int = NOTE_MAX) -> str:
+    text = " ".join(str(text).split())
+    return text if len(text) <= n else text[: n - 1] + "…"
+
+
+def render_notes(v: dict) -> list[str]:
+    """The reasoning as SHORT notes (one idea each): the console truncates long notes."""
     f = v["fields"]
-    img = f.get("Image") or f.get("SourceImage") or "?"
-    lines = [
-        f"FOOLPROOF SYSMON TRIAGE  |  VERDICT: {v['verdict'].upper()} ({v['confidence']})  ->  {v['recommended_action']}",
-        f"Mode: {v['mode']}. Produced by this repo's pipeline, not by AiSOC's LLM agent funnel.",
-        "",
-        f"EVENT  EID {v['event_id']}  host={f.get('Computer', '?')}  image={img}",
-    ]
-    for k in ("CommandLine", "ParentImage", "User", "TargetImage", "GrantedAccess"):
-        if f.get(k):
-            lines.append(f"       {k}: {f[k]}")
-    lines += ["", "1) DETECTION  (AiSOC engine, ~3,000 rules + det-sysmon-001)"]
-    lines += [f"   - [{r['severity']}] {r['name']}  {','.join(r['mitre'])}  ({r['id'][:24]})" for r in v["rules_fired"]] \
-        or ["   - no rule matched"]
+    img = str(f.get("Image") or f.get("SourceImage") or "?").replace("\\", "/").rsplit("/", 1)[-1]
+    llm = v.get("llm")
+    notes = [_clip(f"TRIAGE VERDICT: {v['verdict'].upper()} ({v['confidence']}) -> {v['recommended_action']}. "
+                   f"Mode: {v['mode']}"),
+             _clip(f"EVENT: EID {v['event_id']} on {f.get('Computer', '?')}: {img}"
+                   + (f" | cmd: {f['CommandLine']}" if f.get("CommandLine") else "")
+                   + (f" | parent: {str(f['ParentImage']).replace(chr(92), '/').rsplit('/', 1)[-1]}" if f.get("ParentImage") else "")
+                   + (f" | user: {f['User']}" if f.get("User") else ""))]
+    notes += [_clip(f"1) DETECTION [{r['severity']}] {r['name']} ({','.join(r['mitre'])})") for r in v["rules_fired"]] \
+        or ["1) DETECTION: no rule matched"]
     d = v.get("debate")
-    lines += ["", "2) DEBATE  (swarm of 5 hypotheses: 4 attack vs 1 benign/defense)"]
-    if d:
-        for i, h in enumerate(d["hypotheses"], 1):
-            side = "DEFENSE" if h["benign"] else "ATTACK "
-            crown = "  <== WINNER" if h["key"] == d["winner"] else ""
-            lines.append(f"   #{i} [{side}] {h['label'][:38]:<38} {h['score']:.2f} {_bar(h['score'])}{crown}")
-            if h["evidence"]:
-                lines.append(f"        evidence:      {', '.join(h['evidence'])}")
-            if h["contradictions"]:
-                lines.append(f"        contradicted:  {', '.join(h['contradictions'])}")
-        lines.append(f"   winner confidence (margin over runner-up): {d['winner_confidence']}")
-    else:
-        lines.append("   not run: no rule fired, so there was no alert to argue about")
+    if d and d.get("source") == "llm":
+        for h in d["hypotheses"]:
+            side = "DEFENSE" if h["benign"] else "PROSECUTION"
+            win = " <- WINNER" if h["key"] == d["winner"] else ""
+            ev = "; ".join(h["evidence"][:2]) or "no grounded evidence"
+            notes.append(_clip(f"2) DEBATE {side}: {h['label']} score {h['score']:.2f} (model said {h['raw_score']:.2f}"
+                               f", {h['dropped_ungrounded']} ungrounded claim(s) dropped, {h['anchors']} verified anchor(s)){win}. Evidence: {ev}"))
+        fl = d.get("floor") or {}
+        if fl.get("hypotheses"):
+            top = ", ".join(f"{x['label'].split(' (')[0]} {x['score']:.2f}" for x in fl["hypotheses"][:2])
+            notes.append(_clip(f"2b) DETERMINISTIC FLOOR debate (no LLM): {top}. Floor verdict: {v.get('floor_verdict')}"))
+    elif d:
+        for i, h in enumerate(d["hypotheses"][:3], 1):
+            side = "DEFENSE" if h["benign"] else "ATTACK"
+            ev = ", ".join(h.get("evidence", [])) or "-"
+            notes.append(_clip(f"2) DEBATE #{i} [{side}] {h['label']} {h['score']:.2f}"
+                               + (" <- WINNER" if h["key"] == d["winner"] else "") + f" | evidence: {ev}"))
     fx = v["forensics"]
-    lines += ["", f"3) ENDPOINT FORENSICS  (heuristic)  verdict: {fx['verdict']} ({fx['confidence']})"]
-    lines += [f"   - {s['id']} [{s['kind']}/{s['weight']}] {s['claim']}  <{s['evidence_ref']}>" for s in fx["signals"]] \
-        or ["   - no forensic indicators"]
+    notes.append(_clip(f"3) FORENSICS (heuristic): {fx['verdict']} ({fx['confidence']}); "
+                       + ("; ".join(s["claim"] for s in fx["signals"][:3]) or "no indicators")))
     if fx.get("decoded_command"):
-        lines.append(f"   decoded command: {fx['decoded_command']}")
+        notes.append(_clip(f"3b) DECODED COMMAND (our decoder): {fx['decoded_command']}"))
     if fx["manipulation_attempts"]:
-        lines.append(f"   MANIPULATION ATTEMPT recorded (never exculpatory): {fx['manipulation_attempts']}")
-    lines += ["", f"4) VERDICT  {v['narrative']}"]
-    return "\n".join(lines)
+        notes.append(_clip(f"3c) MANIPULATION ATTEMPT recorded (never exculpatory): {fx['manipulation_attempts']}"))
+    if llm:
+        lf = llm["forensics"]
+        sig = "; ".join(f"{x['claim']} [{x['field']}: \"{x['quote']}\"]" for x in lf.get("signals", [])[:2]) or "no grounded signals"
+        notes.append(_clip(f"3d) FORENSICS (LLM, grounded): {llm['forensics_final']} combined; model: {lf.get('status')}; "
+                           f"{lf.get('dropped', 0)} ungrounded dropped; {sig}"))
+    notes.append(_clip(f"4) VERDICT LOGIC: {v['narrative']}"))
+    return notes
+
+
+def render_note(v: dict) -> str:        # kept for callers that want a single block
+    return "\n".join(render_notes(v))
 
 
 class Api:
@@ -92,7 +110,12 @@ def main(argv: list[str]) -> int:
         print("AISOC_API_TOKEN is not set (scripts/stack.sh publish mints one).", file=sys.stderr)
         return 2
     api = Api(os.environ.get("AISOC_API_URL", "http://localhost:8000"), token)
-    events = P.parse_events((Path(argv[1]) if len(argv) > 1 else SAMPLES).read_text(encoding="utf-8"))
+    client = None
+    if "--llm" in argv:
+        import llm as _llm  # noqa: PLC0415
+        client = _llm.from_env()
+    paths = [a for a in argv[1:] if not a.startswith("--")]
+    events = P.parse_events((Path(paths[0]) if paths else SAMPLES).read_text(encoding="utf-8"))
     alerts = api.call("GET", "/api/v1/alerts?limit=200")
     alerts = alerts.get("alerts", alerts.get("items", alerts)) if isinstance(alerts, dict) else alerts
     by_title = {}
@@ -100,7 +123,7 @@ def main(argv: list[str]) -> int:
         by_title.setdefault(a.get("title") or a.get("name"), a["id"])
     made = 0
     for ev in events:
-        v = P.triage(ev)
+        v = P.triage(ev, llm=client)
         if v["verdict"] == "no_detection":
             continue                                    # nothing to argue about: no case
         label = v.get("label") or f"Sysmon EID {v['event_id']}"
@@ -113,7 +136,8 @@ def main(argv: list[str]) -> int:
                          "host": str(v["fields"].get("Computer", ""))}}
         try:
             case = api.call("POST", "/api/v1/cases", body)
-            api.call("POST", f"/api/v1/cases/{case['id']}/notes", {"body": render_note(v)})
+            for n in render_notes(v):
+                api.call("POST", f"/api/v1/cases/{case['id']}/notes", {"body": n})
         except urllib.error.HTTPError as e:
             print(f"FAIL {label}: HTTP {e.code} {e.read().decode()[:200]}", file=sys.stderr)
             return 1

@@ -151,8 +151,8 @@ def _signal(flat: dict[str, Any], hits: list[Any]) -> dict[str, Any]:
             "techniques": techniques}
 
 
-def triage(event: dict[str, Any], *, max_agents: int | None = None) -> dict[str, Any]:
-    """One Sysmon event in -> verdict JSON out.
+def _triage_det(event: dict[str, Any], *, max_agents: int | None = None) -> dict[str, Any]:
+    """The deterministic floor: rules -> swarm -> debate -> heuristic forensics -> verdict.
 
     `max_agents=None` runs the FULL roster. Passing a cap below the roster
     size drops hypotheses from the END of the list, which is where the
@@ -219,14 +219,66 @@ def triage(event: dict[str, Any], *, max_agents: int | None = None) -> dict[str,
             "debate": outcome.ledger_payload, "swarm_size": len(results)}
 
 
+def _side_row(side: dict[str, Any], *, benign: bool) -> dict[str, Any]:
+    return {"key": side["key"], "label": side["label"], "benign": benign, "score": side["score"],
+            "raw_score": side.get("raw_score", 0.0), "source": "llm", "status": side["status"],
+            "evidence": [f'{e["field"]}: "{e["quote"]}"' for e in side.get("evidence", [])],
+            "contradictions": side.get("contradictions", []), "dropped_ungrounded": side.get("dropped", 0),
+            "anchors": side.get("anchors", 0), "rationale": side.get("rationale", "")}
+
+
+def triage(event: dict[str, Any], *, max_agents: int | None = None, llm: Any = None) -> dict[str, Any]:
+    """One Sysmon event in -> verdict JSON out.
+
+    Without `llm`: the deterministic floor only (offline, no model).
+    With `llm` (an llm.LLMClient-like object): the floor ALWAYS runs; when there is something
+    to argue about (a rule fired, or forensics alone found indicators) three LLM specialists
+    run concurrently and their guarded result becomes the verdict. A boring event costs no
+    model call. The floor's own verdict is kept as `floor_verdict` for comparison.
+    """
+    det = _triage_det(event, max_agents=max_agents)
+    fx, hits = det["forensics"], det["rules_fired"]
+    if llm is None or (not hits and fx["verdict"] != "malicious"):
+        return det
+    import agents  # noqa: PLC0415  (lazy: keeps the offline path free of it)
+
+    floor = (det.get("debate") or {}).get("hypotheses", [])
+    r = agents.run(llm, det["fields"], hits, fx, floor)
+    pros, defn = _side_row(r["prosecution"], benign=False), _side_row(r["defense"], benign=True)
+    win = pros if pros["score"] >= defn["score"] else defn
+    top = max((_SEV.get(h["severity"], 0) for h in hits), default=0)
+    out = {**det, "mode": f"llm+guardrails ({getattr(llm, 'model', '?')}); deterministic floor always runs",
+           "floor_verdict": det["verdict"], "verdict": r["verdict"], "confidence": r["confidence"],
+           "recommended_action": r["recommended_action"],
+           "narrative": (f"{len(hits)} rule(s) fired (max severity {[k for k, v in _SEV.items() if v == top][0] if hits else 'none'}); "
+                         f"{r['why']}. Floor said '{det['verdict']}'."),
+           "debate": {"step_type": "debate", "source": "llm", "hypotheses": sorted([pros, defn], key=lambda h: -h["score"]),
+                      "winner": win["key"], "winner_label": win["label"],
+                      "winner_confidence": round(abs(pros["score"] - defn["score"]), 3), "floor": det.get("debate")},
+           "llm": {"model": getattr(llm, "model", "?"), "forensics": r["forensics"],
+                   "forensics_final": r["forensics_final"],
+                   "specialists": {n: {"status": r[n]["status"], "error": r[n].get("error"),
+                                       "seconds": (r[n].get("meta") or {}).get("seconds")}
+                                   for n in ("prosecution", "defense")}}}
+    out["llm"]["specialists"]["forensics"] = {"status": r["forensics"]["status"], "error": r["forensics"].get("error"),
+                                              "seconds": (r["forensics"].get("meta") or {}).get("seconds")}
+    return out
+
+
 def main(argv: list[str]) -> int:
     if len(argv) < 2:
         print("usage: pipeline.py FILE   (JSON array | JSON Lines | Sysmon XML)", file=sys.stderr)
         return 2
-    rows = parse_events(Path(argv[1]).read_text(encoding="utf-8"))
+    use_llm = "--llm" in argv
+    path = next(a for a in argv[1:] if not a.startswith("--"))
+    client = None
+    if use_llm:
+        import llm as _llm  # noqa: PLC0415
+        client = _llm.from_env()
+    rows = parse_events(Path(path).read_text(encoding="utf-8"))
     width = 15
     for r in rows:
-        v = triage(r)
+        v = triage(r, llm=client)
         img = (v["image"] or "?").replace("\\", "/").rsplit("/", 1)[-1]
         label = f"  [{v['label']}]" if v.get("label") else ""
         print(f"EID {v['event_id']!s:<3} {img:<20} {v['verdict'].upper():<{width}} "
@@ -235,6 +287,8 @@ def main(argv: list[str]) -> int:
         if v.get("debate"):
             top = ", ".join(f"{h['label'].split(' (')[0]} {h['score']:.2f}" for h in v["debate"]["hypotheses"][:3])
             print(f"        debate: {top}")
+        if v.get("floor_verdict") and v["floor_verdict"] != v["verdict"]:
+            print(f"        (deterministic floor said: {v['floor_verdict']})")
     return 0
 
 
