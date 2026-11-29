@@ -30,7 +30,7 @@ const RISK_CONFIG: Record<RiskLevel, { label: string; className: string }> = {
   critical: { label: 'Critical', className: 'text-red-400 bg-red-500/10 border-red-500/20' },
   high: { label: 'High', className: 'text-orange-400 bg-orange-500/10 border-orange-500/20' },
   medium: { label: 'Medium', className: 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20' },
-  low: { label: 'Low', className: 'text-blue-400 bg-blue-500/10 border-blue-500/20' },
+  low: { label: 'Low', className: 'text-sky-400 bg-sky-500/10 border-sky-500/20' },
   info: { label: 'Info', className: 'text-gray-400 bg-gray-500/10 border-gray-500/20' },
 };
 

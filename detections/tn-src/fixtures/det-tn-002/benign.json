@@ -1,8 +1,0 @@
-{
-  "event_type": "email",
-  "sender_email": "contact@fournisseur-partenaire.com",
-  "sender_domain_age_days": 1240,
-  "recipient_email": "achats@societe.tn",
-  "subject": "Catalogue 2027",
-  "body": "Notre catalogue 2027 est disponible sur demande. Cordialement."
-}

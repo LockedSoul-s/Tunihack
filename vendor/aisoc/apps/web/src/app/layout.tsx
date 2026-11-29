@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Toaster } from 'react-hot-toast';
 import './globals.css';
+import '@/styles/foolproof.css';
 import '@/fonts/fonts.css';
 import { FontPreloads } from '@/components/fonts/FontPreloads';
 import { PwaBootstrap } from '@/components/pwa/PwaBootstrap';
@@ -17,10 +18,10 @@ const siteUrl = getPublicSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  applicationName: 'AiSOC',
+  applicationName: 'Foolproof',
   title: {
-    default: 'AiSOC — Open-Source AI Security Operations Center',
-    template: '%s | AiSOC',
+    default: 'Foolproof — Agentic Triage for Endpoint Logs',
+    template: '%s | Foolproof',
   },
   description:
     'AiSOC is a free, self-hostable AI-powered Security Operations Center (SOC). Real-time threat detection, alert fusion, purple-team exercises, MITRE ATT&CK-aware autonomous investigation, and detection-as-code — MIT-licensed and community-driven.',
@@ -67,7 +68,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
-    title: 'AiSOC',
+    title: 'Foolproof',
     statusBarStyle: 'black-translucent',
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
@@ -75,7 +76,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0a0d14',
+  themeColor: '#08070d',
   width: 'device-width',
   initialScale: 1,
 };

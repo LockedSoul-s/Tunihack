@@ -36,7 +36,7 @@ const LEVEL_COLORS: Record<string, string> = {
   critical:      'bg-red-900/40 text-red-300 border-red-700/60',
   high:          'bg-orange-900/40 text-orange-300 border-orange-700/60',
   medium:        'bg-yellow-900/40 text-yellow-300 border-yellow-700/60',
-  low:           'bg-blue-900/40 text-blue-300 border-blue-700/60',
+  low:           'bg-sky-900/40 text-sky-300 border-sky-700/60',
   informational: 'bg-zinc-700/60 text-zinc-400 border-zinc-600',
 };
 

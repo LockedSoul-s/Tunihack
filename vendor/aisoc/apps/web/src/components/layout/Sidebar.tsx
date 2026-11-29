@@ -8,6 +8,7 @@ import { LiveQueueBadge } from './LiveQueueBadge';
 import { useBrandLogo, useBranding } from '@/hooks/useBranding';
 import { useConsoleVersion } from '@/hooks/useConsoleVersion';
 import { authApi } from '@/lib/api';
+import { FoolMark } from '@/components/foolproof/FoolMark';
 
 interface NavItem {
   label: string;
@@ -292,19 +293,9 @@ const navSections: NavSection[] = [
         icon: <FolderIcon />,
       },
       {
-        label: 'Honeytokens',
-        href: '/honeytokens',
-        icon: <EyeIcon />,
-      },
-      {
         label: 'AI Estate',
         href: '/ai-estate',
         icon: <EyeIcon />,
-      },
-      {
-        label: 'Purple Team',
-        href: '/purple-team',
-        icon: <ShieldIcon />,
       },
     ],
   },
@@ -460,7 +451,7 @@ export function Sidebar() {
             <img src={logoSrc} alt="" className="w-full h-full object-contain" />
           ) : (
             <span className="text-brand-400">
-              <ShieldIcon />
+              <FoolMark className="w-5 h-5" />
             </span>
           )}
         </div>
@@ -471,9 +462,9 @@ export function Sidebar() {
             </span>
           ) : (
             <>
-              <span className="text-fg-primary font-bold text-base tracking-tight">Ai</span>
-              <span className="text-brand-400 font-bold text-base tracking-tight">SOC</span>
-              <p className="text-xs text-fg-subtle -mt-0.5">open-source</p>
+              <span className="fp-display text-fg-primary font-bold text-base tracking-wide">Fool</span>
+              <span className="fp-display fp-gilded font-bold text-base tracking-wide">proof</span>
+              <p className="text-[10px] uppercase tracking-[0.22em] text-fg-subtle -mt-0.5">beyond the fog</p>
             </>
           )}
         </div>

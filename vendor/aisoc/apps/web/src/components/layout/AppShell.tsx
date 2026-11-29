@@ -12,6 +12,8 @@ import { DemoBanner } from '@/components/demo/DemoBanner';
 import { DemoAutoLogin } from '@/components/demo/DemoAutoLogin';
 import { ClientOnly } from '@/components/util/ClientOnly';
 import { isDemoMode } from '@/lib/demoMode';
+import { FogBackdrop } from '@/components/foolproof/FogBackdrop';
+import { ScrollSequence } from '@/components/foolproof/ScrollSequence';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -58,7 +60,8 @@ export function AppShell({ children, demoMode }: AppShellProps) {
       */}
       <TimeWindowProvider>
         <TenantProvider>
-          <div className="min-h-screen bg-surface-base">
+          <FogBackdrop />
+          <div className="min-h-screen bg-surface-base fp-shell">
         {/*
           `demo` arrives as a prop from the Server Component above, so the SSR
           pass and the hydration pass render from the same value and the
@@ -89,6 +92,7 @@ export function AppShell({ children, demoMode }: AppShellProps) {
           Wrapping them in ClientOnly defers their entire render to after mount
           so SSR ships nothing for these subtrees.
         */}
+        <ScrollSequence />
         <ClientOnly>
           <CopilotDock />
         </ClientOnly>

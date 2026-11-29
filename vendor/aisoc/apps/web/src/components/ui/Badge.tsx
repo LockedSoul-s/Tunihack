@@ -27,12 +27,12 @@ export type BadgeTone =
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
   neutral: 'bg-gray-800/80 text-gray-300 border-gray-700',
-  info: 'bg-blue-900/40 text-blue-300 border-blue-800',
+  info: 'bg-sky-900/40 text-sky-300 border-sky-800',
   success: 'bg-green-900/40 text-green-300 border-green-800',
   warning: 'bg-amber-900/40 text-amber-200 border-amber-800',
   danger: 'bg-red-900/40 text-red-300 border-red-800',
   'severity-info': 'bg-slate-800 text-slate-300 border-slate-700',
-  'severity-low': 'bg-blue-900/40 text-blue-300 border-blue-800',
+  'severity-low': 'bg-sky-900/40 text-sky-300 border-sky-800',
   'severity-medium': 'bg-amber-900/40 text-amber-200 border-amber-800',
   'severity-high': 'bg-orange-900/50 text-orange-300 border-orange-800',
   'severity-critical': 'bg-red-900/60 text-red-200 border-red-700',

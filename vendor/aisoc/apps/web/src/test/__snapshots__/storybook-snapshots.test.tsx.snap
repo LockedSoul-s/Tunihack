@@ -13,7 +13,7 @@ exports[`Storybook visual-regression / Badge > renders the danger tone 1`] = `
 exports[`Storybook visual-regression / Badge > renders the info tone 1`] = `
 <DocumentFragment>
   <span
-    class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium bg-blue-900/40 text-blue-300 border-blue-800"
+    class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium bg-sky-900/40 text-sky-300 border-sky-800"
   >
     info
   </span>
@@ -63,7 +63,7 @@ exports[`Storybook visual-regression / Badge > renders the severity-info tone 1`
 exports[`Storybook visual-regression / Badge > renders the severity-low tone 1`] = `
 <DocumentFragment>
   <span
-    class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium bg-blue-900/40 text-blue-300 border-blue-800"
+    class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium bg-sky-900/40 text-sky-300 border-sky-800"
   >
     severity-low
   </span>

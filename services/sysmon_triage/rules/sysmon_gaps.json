@@ -1,0 +1,50 @@
+{
+  "rules": [
+    {
+      "id": "det-sysmon-001",
+      "slug": "sysmon-lsass-dump-mask-from-user-path",
+      "name": "LSASS Opened With Dump-Capable Access From User-Writable Path",
+      "category": "endpoint",
+      "emitter": "windows_event",
+      "product": "windows",
+      "service": "sysmon",
+      "severity": "high",
+      "mitre": [
+        "T1003.001"
+      ],
+      "match_when": {
+        "all_of": [
+          {
+            "EventID_pattern_match_any": [
+              "^10$"
+            ]
+          },
+          {
+            "TargetImage_pattern_match_any": [
+              "\\\\lsass\\.exe$"
+            ]
+          },
+          {
+            "GrantedAccess_contains_any": [
+              "0x1010",
+              "0x1410",
+              "0x1438",
+              "0x143a",
+              "0x1fffff",
+              "0x1f3fff"
+            ]
+          },
+          {
+            "SourceImage_contains_any": [
+              "\\Users\\",
+              "\\Temp\\",
+              "\\ProgramData\\",
+              "\\Downloads\\"
+            ]
+          }
+        ]
+      },
+      "_note": "Fills a measured gap: stock corpus is silent on 0x1010/0x1410 LSASS access without a dbghelp/dbgcore CallTrace (Mimikatz default). Scoped to user-writable SourceImage to avoid AV/EDR noise."
+    }
+  ]
+}

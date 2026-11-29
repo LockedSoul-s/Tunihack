@@ -27,16 +27,16 @@ const config: Config = {
         // logo gradient (sky-400 → blue-700) so the marketing site and console feel
         // like one product.
         brand: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-          800: '#1e40af',
-          900: '#1e3a8a',
+          50: '#fbf6e9',
+          100: '#f4e8c6',
+          200: '#ecd58f',
+          300: '#e2bf66',
+          400: '#d4a94a',
+          500: '#bf9136',
+          600: '#946a1f',
+          700: '#75521a',
+          800: '#5a3f16',
+          900: '#3c2a0f',
         },
         // Surface ramp — themeable. Resolves to dark hex values on
         // `[data-theme="dark"]` and slate-tinted whites on

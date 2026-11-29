@@ -75,7 +75,7 @@ const PRIORITY_TONE: Record<RecommendedAction['priority'], string> = {
   critical: 'border-red-500/40 bg-red-500/10 text-red-300',
   high: 'border-orange-500/40 bg-orange-500/10 text-orange-300',
   medium: 'border-yellow-500/40 bg-yellow-500/10 text-yellow-300',
-  low: 'border-blue-500/40 bg-blue-500/10 text-blue-300',
+  low: 'border-sky-500/40 bg-sky-500/10 text-sky-300',
   info: 'border-gray-500/40 bg-gray-500/10 text-gray-300',
 };
 

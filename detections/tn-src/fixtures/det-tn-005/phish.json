@@ -1,8 +1,0 @@
-{
-  "event_type": "email",
-  "sender_email": "directeur@societe-exemple.tn",
-  "reply_to": "urgence.dIRECTION@gmail.com",
-  "recipient_email": "compta@societe.tn",
-  "subject": "Paiement urgent",
-  "body": "Traite le virement de 12.000 TND aujourd'hui."
-}

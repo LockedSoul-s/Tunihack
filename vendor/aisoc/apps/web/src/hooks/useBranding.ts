@@ -14,13 +14,13 @@ import { type Branding, brandingApi } from '@/lib/api';
  * every page load flash a nameless product.
  */
 export const DEFAULT_BRANDING: Branding = {
-  product_name: 'AiSOC',
-  primary_color: '#2563EB',
-  accent_color: '#7C3AED',
+  product_name: 'Foolproof',
+  primary_color: '#D4A94A',
+  accent_color: '#D4A94A',
   support_email: null,
   support_url: null,
-  sender_name: 'AiSOC',
-  footer_text: 'AiSOC — open-source AI Security Operations Center.',
+  sender_name: 'Foolproof',
+  footer_text: 'Foolproof — agentic triage for endpoint logs, built on AiSOC.',
   logo_url: null,
   org_id: null,
   is_white_labelled: false,

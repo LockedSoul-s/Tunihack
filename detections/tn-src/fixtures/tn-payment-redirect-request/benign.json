@@ -1,7 +1,0 @@
-{
-  "event_type": "email",
-  "sender_email": "compta@fournisseur-partenaire.com",
-  "recipient_email": "finances@societe.tn",
-  "subject": "Facture F-2026-134 echeance le 15/12",
-  "body": "Bonjour, la facture F-2026-134 de 2.780 TND est due le 15/12. Reglement habituel sur notre compte dejà enregistre."
-}

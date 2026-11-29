@@ -1,18 +1,13 @@
-# Generated outputs (regenerate deterministically; never hand-edit)
-corpus/dev/
-eval/metrics/
-
-# Environment / secrets
-.env
-.env.*
-!.env.example
-
-# Python
+# Generated
+deploy/generated/
 __pycache__/
 *.pyc
 .pytest_cache/
-.mypy_cache/
 .ruff_cache/
+
+# Secrets / local config
+.env
+.env.*
 
 # Vendored upstream: keep the snapshot, never commit its own VCS metadata
 vendor/aisoc/.git/

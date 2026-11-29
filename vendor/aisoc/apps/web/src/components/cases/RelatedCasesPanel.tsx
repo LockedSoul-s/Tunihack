@@ -11,7 +11,7 @@ const SEVERITY_STYLE: Record<RelatedCase['severity'], string> = {
   critical: 'bg-red-500/15 text-red-300',
   high: 'bg-orange-500/15 text-orange-300',
   medium: 'bg-yellow-500/15 text-yellow-300',
-  low: 'bg-blue-500/15 text-blue-300',
+  low: 'bg-sky-500/15 text-sky-300',
   info: 'bg-slate-500/15 text-slate-300',
 };
 

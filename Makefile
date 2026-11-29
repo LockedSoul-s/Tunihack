@@ -1,21 +1,28 @@
-# Foolproof -- root Makefile (owner: editor-orchestrator)
-# The evidence path needs only Python 3.11+ stdlib plus the vendored
-# platform's two declared deps (structlog, pydantic); no docker required.
-# `make up` (full vendored AiSOC stack) is optional and needs docker.
+# Sysmon agentic-triage layer on top of the vendored AiSOC stack.
+#   make stack-up      containerized stack + our ruleset overlay   (needs Docker)
+#   make stack-feed    push sample Sysmon events into the stack     (needs the stack up)
+#   make triage        offline: events -> engine -> swarm -> debate -> verdict (no Docker)
+#   make test          offline tests + checks                        (no Docker)
+PY ?= python3
+.PHONY: deps test triage stack-up stack-feed stack-down stack-status
 
-.PHONY: bringup demo verify-ledger bootstrap up
+deps:               ## the two runtime deps of the offline path
+	$(PY) -m pip install -r requirements.txt
 
-bringup:            ## clone -> green evidence, one command
-	bash scripts/bringup.sh
+test:               ## everything that can run without Docker
+	bash scripts/verify.sh
 
-demo:               ## deterministic 4-beat demo (add VIDEO=1 for the runbook)
-	bash scripts/demo-script.sh $(if $(VIDEO),--video,)
+triage:             ## sample Sysmon events through the offline pipeline
+	$(PY) services/sysmon_triage/pipeline.py services/sysmon_triage/samples/sysmon_events.jsonl
 
-verify-ledger:      ## FILE_LEDGER.md consistency + untracked-file audit
-	python3 scripts/verify_ledger.py
+stack-up:
+	bash scripts/stack.sh up
 
-bootstrap:          ## materialize initial bundle stubs (first-run helper)
-	python3 scripts/bootstrap_initial.py
+stack-feed:
+	bash scripts/stack.sh feed
 
-up:                 ## OPTIONAL full vendored stack (docker required)
-	cd vendor/aisoc && make up
+stack-down:
+	bash scripts/stack.sh down
+
+stack-status:
+	bash scripts/stack.sh status

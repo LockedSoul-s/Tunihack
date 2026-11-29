@@ -306,7 +306,7 @@ export function PlaybooksGallery({ playbooks, initialFilters }: PlaybooksGallery
           const n = severityCounts[sev];
           if (n === 0) return null;
           const COLOR_MAP: Record<SeverityLevel, string> = {
-            info:     'bg-blue-900/40 text-blue-300 border-blue-800',
+            info:     'bg-sky-900/40 text-sky-300 border-sky-800',
             low:      'bg-gray-800/60 text-gray-300 border-gray-600',
             medium:   'bg-yellow-900/40 text-yellow-300 border-yellow-800',
             high:     'bg-orange-900/40 text-orange-300 border-orange-800',
@@ -505,7 +505,7 @@ function PlaybookRow({
   const integrations = integrationsOf(playbook);
 
   const SEVERITY_MINI: Record<SeverityLevel, string> = {
-    info:     'bg-blue-900/40 text-blue-400 border-blue-800',
+    info:     'bg-sky-900/40 text-sky-400 border-sky-800',
     low:      'bg-gray-800/60 text-gray-400 border-gray-700',
     medium:   'bg-yellow-900/40 text-yellow-400 border-yellow-800',
     high:     'bg-orange-900/40 text-orange-400 border-orange-800',

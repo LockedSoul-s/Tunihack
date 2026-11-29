@@ -78,9 +78,9 @@ const SEVERITY_TONES: Record<AlertSeverity | CaseSeverity | 'info', SeverityTone
     rank: 2,
   },
   low: {
-    bg: 'bg-blue-500/15',
-    fg: 'text-blue-300',
-    border: 'border-l-blue-500',
+    bg: 'bg-sky-500/15',
+    fg: 'text-sky-300',
+    border: 'border-l-sky-500',
     glyph: 'L',
     rank: 1,
   },
