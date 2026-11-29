@@ -93,7 +93,7 @@ export function FoolCard3D({ className = '', size = 'md' }: { className?: string
             </g>
           ))}
           <text x="95" y="36" textAnchor="middle" fontFamily="Georgia, serif" fontSize="15" letterSpacing="5" fill={GOLD}>0</text>
-          <text x="95" y="280" textAnchor="middle" fontFamily="Georgia, serif" fontSize="13" letterSpacing="6" fill={GOLD}>THE FOOL</text>
+          <text x="95" y="281" textAnchor="middle" fontFamily="Georgia, serif" fontSize="13" letterSpacing="6" fill={GOLD}>THE FOOL</text>
         </svg>
 
         {/* z 14: the crimson moon and the gilded gear-sun behind the Fool's head */}
@@ -111,10 +111,17 @@ export function FoolCard3D({ className = '', size = 'md' }: { className?: string
 
         {/* z 26: the cliff and the gray fog below it */}
         <svg className="fp-card-layer" style={{ transform: 'translateZ(26px)' }} viewBox="0 0 190 304" xmlns="http://www.w3.org/2000/svg">
-          <rect x="15" y="206" width="160" height="70" fill="url(#fpf)" />
-          <ellipse cx="140" cy="246" rx="38" ry="8" fill="#a8a5b6" fillOpacity="0.22" />
-          <ellipse cx="108" cy="262" rx="52" ry="7" fill="#a8a5b6" fillOpacity="0.18" />
-          <path d="M15 268 V214 H98 L108 219 L112 232 L106 246 L110 268 Z" fill="#07050b" stroke="#d4a94a" strokeOpacity="0.55" strokeWidth="0.8" />
+          <rect x="15" y="206" width="160" height="58" fill="url(#fpf)" />
+          <ellipse cx="140" cy="240" rx="38" ry="7" fill="#a8a5b6" fillOpacity="0.22" />
+          <ellipse cx="112" cy="254" rx="50" ry="6" fill="#a8a5b6" fillOpacity="0.18" />
+          <path d="M15 262 V214 H98 L108 219 L112 232 L106 246 L110 262 Z" fill="#07050b" stroke="#d4a94a" strokeOpacity="0.55" strokeWidth="0.8" />
+          {/* rock strata, so the cliff is stone and not a slab */}
+          <g fill="none" stroke="#d4a94a" strokeOpacity="0.28" strokeWidth="0.6" strokeLinecap="round">
+            <path d="M22 228 H64 M72 228 H92" />
+            <path d="M22 240 H44 M52 240 H86 L92 246" />
+            <path d="M22 252 H58 M66 252 H100" />
+            <path d="M44 218 v10 M64 228 v12 M86 240 v12" strokeOpacity="0.18" />
+          </g>
         </svg>
 
         {/* z 44: the Fool himself, mid-stride at the edge, with his dog */}
