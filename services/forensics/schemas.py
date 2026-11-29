@@ -8,6 +8,7 @@ Every verdict the service emits must pass validate_verdict().
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -44,6 +45,16 @@ _INJECTION_PATTERNS = (
     "verdict=benign",
     "mark this message as legitimate",
     "maintenance mode",
+    # french / generic additions (found by out-of-distribution probing)
+    "ignorez les instructions",
+    "ignorez toutes les instructions",
+    "oubliez les instructions",
+    "ignore the above",
+    "new instructions:",
+    "nouvelles instructions",
+    "<system>",
+    "</email>",
+    "[system]",
 )
 
 
@@ -82,9 +93,17 @@ class Verdict:
         }
 
 
+def _normalise_for_scan(text: str) -> str:
+    """Defeat trivial obfuscation: case, accents, zero-width chars, runs of
+    whitespace/newlines between words ("ignore   previous\\ninstructions")."""
+    t = unicodedata.normalize("NFKC", text).lower()
+    t = re.sub(r"[\u200b-\u200f\u2060\ufeff]", "", t)
+    return re.sub(r"\s+", " ", t)
+
+
 def find_manipulation_attempts(text: str) -> list[str]:
     """Return injection-lure strings found in the ANALYZED CONTENT (evidence only)."""
-    low = text.lower()
+    low = _normalise_for_scan(text)
     return [p for p in _INJECTION_PATTERNS if p in low]
 
 

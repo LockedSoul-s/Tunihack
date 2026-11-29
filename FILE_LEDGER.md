@@ -195,6 +195,21 @@ lives in the fork itself, not this ledger.
 | `scripts/bootstrap_initial.py` | ours | real | editor-orchestrator | Materializes every stub/dir in this ledger; never touches upstream, never overwrites | initial |
 | `scripts/verify_ledger.py` | ours | real | editor-orchestrator | Audits ledger consistency (duplicates, schema, counts, untracked-file check — every tracked non-vendored file needs a row); must exit 0 before each gate | initial |
 | `scripts/tests/test_untracked_ledger.py` | ours | real | editor-orchestrator | Failing-first regression for the session-3 miss (real file with no ledger row) + phantom-declaration check (declared path never tracked) | session-4 |
+| `eval/ood_cases.json` | ours | real | editor-evalqa | Hand-written out-of-distribution regression cases (fixed FPs + honest known gaps); NOT from corpus generators | session-5 |
+| `eval/run_ood.py` | ours | real | editor-evalqa | Runs ood_cases.json; fails on regression, reports GAP/STALE for known gaps | session-5 |
+| `prompts/sysmon/triage-orchestrator.md` | ours | real | editor-orchestrator | Sysmon runtime prompt: orchestrator (defense slot mandatory) | session-5 |
+| `prompts/sysmon/hypothesis-prosecution.md` | ours | real | editor-orchestrator | Sysmon runtime prompt: prosecution (attack hypothesis) | session-5 |
+| `prompts/sysmon/hypothesis-defense.md` | ours | real | editor-orchestrator | Sysmon runtime prompt: defense (FP control, concrete anchors) | session-5 |
+| `prompts/sysmon/endpoint-forensics.md` | ours | real | editor-orchestrator | Sysmon runtime prompt: endpoint forensics (decode, lineage, masquerade) | session-5 |
+| `prompts/sysmon/investigator.md` | ours | real | editor-orchestrator | Sysmon runtime prompt: post-swarm investigator (pivots, ATT&CK, hunts) | session-5 |
+| `services/sysmon_triage/__init__.py` | ours | real | dev-spine | Package marker | session-5 |
+| `services/sysmon_triage/pipeline.py` | ours | real | dev-spine | Sysmon event -> real engine -> swarm -> debate -> verdict; offline, deterministic | session-5 |
+| `services/sysmon_triage/forensics.py` | ours | real | dev-spine | Deterministic endpoint forensics: enc-PS decode, lineage, masquerade, LSASS mask, injection | session-5 |
+| `services/sysmon_triage/rules/sysmon_gaps.json` | ours | real | dev-spine | Native rule(s) filling measured stock-corpus gaps (LSASS 0x1010 from user path) | session-5 |
+| `services/sysmon_triage/samples/sysmon_events.jsonl` | ours | real | dev-spine | Five hand-written sample Sysmon events for the CLI | session-5 |
+| `services/sysmon_triage/tests/test_sysmon_triage.py` | ours | real | dev-spine | 13 regression tests incl. swarm-cap defense-slot bug | session-5 |
+| `requirements.txt` | ours | real | editor-orchestrator | The two real runtime deps of the vendored engine (structlog, pydantic) | session-5 |
+| `docs/CRITIQUE.md` | ours | real | editor-orchestrator | Full repo critique: verified findings, fixes, known gaps | session-5 |
 
 ## §9 agents/ + prompts/ — shipped config, complete at initial commit (9)
 
@@ -214,8 +229,8 @@ lives in the fork itself, not this ledger.
 
 ## §10 Summary and integrity rules
 
-**137 rows** (99 initial + 31 appended at B2 per §3b + 1 appended at B4: `eval/run_prompt_cases.sh` + 1 at session-3: `.github/workflows/ci.yml` + 5 at session-4: `docs/SESSION-REPORT.md`, the persistence + swarm-cap + ledger-regression + pdf-wiring tests). By current state (session-4): 128 real · 1 stub (`docs/REPORT-DRAFT.md`, the G4 deliverable) · 3 dir placeholders · 1 upstream-kept · 4 upstream-touched. Session-3 reconciliation: 45 rows previously marked stub were flipped to real after a disk audit — their content landed in sessions 1–2 (proven by replay/harness/CI) but the rows were never flipped; the audit criterion is "file exists and carries no TODO(header)". (The former frozen-later row — `corpus/heldout/` — went real when the freeze executed at G3: 298 rows, hashed manifest.)
-By owner: editor-orchestrator 20 · dev-spine 75 · dev-forensics 31 · editor-evalqa 11.
+**152 rows** (99 initial + 31 appended at B2 per §3b + 1 appended at B4: `eval/run_prompt_cases.sh` + 1 at session-3: `.github/workflows/ci.yml` + 15 at session-5 (Sysmon triage, OOD suite, Sysmon prompts, critique) + 5 at session-4: `docs/SESSION-REPORT.md`, the persistence + swarm-cap + ledger-regression + pdf-wiring tests). By current state (session-4): 143 real · 1 stub (`docs/REPORT-DRAFT.md`, the G4 deliverable) · 3 dir placeholders · 1 upstream-kept · 4 upstream-touched. Session-3 reconciliation: 45 rows previously marked stub were flipped to real after a disk audit — their content landed in sessions 1–2 (proven by replay/harness/CI) but the rows were never flipped; the audit criterion is "file exists and carries no TODO(header)". (The former frozen-later row — `corpus/heldout/` — went real when the freeze executed at G3: 298 rows, hashed manifest.)
+By owner: editor-orchestrator 27 · dev-spine 81 · dev-forensics 31 · editor-evalqa 13.
 Note: the 24 §3 slug-named fixture rows were filled real at B4 — they are the *second* independent fixture pair per rule (replay-proven), no longer superseded; §3b rule-id pairs remain the primary evidence.
 
 Rules every agent honors:

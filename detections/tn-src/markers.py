@@ -19,6 +19,7 @@ the listed form is what fires).
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 
@@ -127,13 +128,11 @@ URGENCY = MarkerSet(
         "immediatement",
         "urgent",
         "sans tarder",
-        "aujourd'hui",
-        "aujourdhui",
         "dernier délai",
         "dernier delai",
         "dans l'heure",
     ),
-    ar_tn=("فورا", "فوراً", "عاجل", "اليوم", "في أقرب وقت", "لا تتأخر"),
+    ar_tn=("فورا", "فوراً", "عاجل", "في أقرب وقت", "لا تتأخر"),
     arabizi=(
         "3ajel",
         "3ajl",
@@ -141,7 +140,6 @@ URGENCY = MarkerSet(
         "tawa",
         "doub ichrah",
         "ma to2akhhar",
-        "lyoum",
     ),
 )
 
@@ -187,19 +185,10 @@ BANK_DETAIL_CHANGE: tuple[str, ...] = (
     "rib modifié",
     "nouveau compte bancaire",
     "changement de banque",
-    "nos coordonnées bancaires",
-    "coordonnées bancaires jointes",
     "modifier le rib",
-    "mise à jour de nos",
-    "désormais",
-    "à compter de ce jour",
     "effectuer le paiement sur",
     "verser sur le compte",
     "nouvel iban",
-    "iban ci-joint",
-    "iban : tn",
-    "rib : tn",
-    "rib: tn",
     # ar-TN script
     "حساب جديد",
     "تبديل الحساب",
@@ -216,6 +205,15 @@ BANK_DETAIL_CHANGE: tuple[str, ...] = (
     "badalna el compte",
     "badalna el rib",
 )
+
+# Weak change-wording: only counts when the text also talks about a bank
+# account (a legit "désormais nos factures sont en PDF" is not a redirect).
+BANK_DETAIL_CHANGE_WEAK: tuple[str, ...] = (
+    "désormais", "desormais", "dorénavant", "dorenavant",
+    "à compter de ce jour", "a compter de ce jour", "mise à jour de nos",
+    "nouvelles coordonnées bancaires", "nouvelles coordonnees bancaires",
+)
+BANK_CONTEXT: tuple[str, ...] = ("rib", "iban", "compte", "banque", "bancaire")
 
 # --- Rule 6: form fields that mean "credentials" ---------------------------
 CREDENTIAL_FIELD_HINTS: tuple[str, ...] = (
@@ -261,15 +259,28 @@ class MarkerHits:
         }
 
 
+def _latin_pattern(marker: str) -> re.Pattern[str]:
+    """Start-anchored (and, for short markers, end-anchored) Latin matcher.
+
+    Plain substring matching made "rib" fire inside "contribution" and
+    "tawa" inside unrelated words. A marker must start at a token boundary;
+    markers of <= 4 chars must also end at one. Longer markers keep prefix
+    semantics so inflections ("urgente") still match.
+    """
+    body = re.escape(marker.lower())
+    tail = r"(?![^\W_])" if len(marker) <= 4 else ""
+    return re.compile(r"(?<![^\W_])" + body + tail)
+
+
 def _hits(text: str, ms: MarkerSet) -> list[str]:
-    """Distinct markers of the set present in `text` (case-folded Latin match).
+    """Distinct markers of the set present in `text` (token-boundary match).
 
     Deduplicated: a marker counts once per message regardless of repeats.
     """
     lowered = text.lower()
     found: list[str] = []
     for marker in (*ms.fr, *ms.arabizi):
-        if marker and marker.lower() in lowered and marker not in found:
+        if marker and marker not in found and _latin_pattern(marker).search(lowered):
             found.append(marker)
     for marker in ms.ar_tn:
         # Arabic script: no case folding; plain substring on the raw text.

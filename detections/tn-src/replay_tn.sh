@@ -7,7 +7,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
 echo "==> compile tn rules"
-python "$REPO_ROOT/detections/tn-src/compile.py"
+"${PYTHON:-python3}" "$REPO_ROOT/detections/tn-src/compile.py"
 
 echo "==> replay fixtures through the real engine"
-python "$REPO_ROOT/detections/tn-src/replay.py"
+"${PYTHON:-python3}" "$REPO_ROOT/detections/tn-src/replay.py"

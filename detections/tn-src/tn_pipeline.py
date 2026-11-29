@@ -25,7 +25,7 @@ from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
 
-from markers import BANK_DETAIL_CHANGE, scan as scan_markers
+from markers import BANK_CONTEXT, BANK_DETAIL_CHANGE, BANK_DETAIL_CHANGE_WEAK, scan as scan_markers
 
 TN_SRC = Path(__file__).resolve().parent
 SEEDS_PATH = TN_SRC / "seeds" / "tn-seeds.txt"
@@ -114,8 +114,14 @@ def typosquat_check(domain: str | None, seeds: list[str], max_distance: int = 2)
         return {}
     best_seed, best_distance = "", levenshtein(d, "", cap=max_distance + 1)
     for seed in seeds:
-        dist = levenshtein(d, seed, cap=max_distance)
-        if dist <= max_distance and dist < best_distance:
+        # A 3-letter seed (atb.tn, bna.tn) is within distance 2 of half the
+        # namespace; cap edit distance by seed length to keep that noise out.
+        sld_len = len(seed.split(".")[0])
+        cap = 0 if sld_len <= 3 else min(max_distance, 1) if sld_len <= 5 else max_distance
+        if cap == 0:
+            continue
+        dist = levenshtein(d, seed, cap=cap)
+        if dist <= cap and dist < best_distance:
             best_seed, best_distance = seed, dist
     canon = _canonical(d)
     if best_seed == "" and canon != d:
@@ -337,9 +343,25 @@ def similar(a: str, b: str) -> float:
 
 # ------------------------------------------------------- header parsing ----
 
+_PUBLIC_SUFFIXES = {"com.tn", "gov.tn", "org.tn", "net.tn", "edu.tn", "nat.tn",
+                    "ens.tn", "rnu.tn", "rnrt.tn", "co.uk", "com.fr"}
+
+
+def domains_aligned(a: str, b: str) -> bool:
+    """Relaxed (DMARC-style) alignment: equal, or one is a subdomain of the
+    other on a label boundary, never across a public suffix."""
+    a, b = a.lower().strip("."), b.lower().strip(".")
+    if a == b:
+        return True
+    short, long_ = (a, b) if len(a) <= len(b) else (b, a)
+    return (long_.endswith("." + short) and "." in short
+            and short not in _PUBLIC_SUFFIXES)
+
+
 
 def _domain_of(address: str) -> str:
-    addr = (address or "").strip().lower()
+    from email.utils import parseaddr  # noqa: PLC0415
+    addr = (parseaddr(address or "")[1] or (address or "")).strip().lower()
     if "@" in addr:
         return addr.rsplit("@", 1)[-1].strip(">").strip()
     return ""
@@ -431,7 +453,10 @@ def enrich_event(
     # IBAN present), not merely payment vocabulary -- a regular invoice
     # mentions payment too, and "pay this" must never read as "redirect".
     change_l = text.lower()
-    if any(m.lower() in change_l for m in BANK_DETAIL_CHANGE):
+    strong = any(m.lower() in change_l for m in BANK_DETAIL_CHANGE)
+    weak = (any(m in change_l for m in BANK_DETAIL_CHANGE_WEAK)
+            and any(re.search(rf"(?<![^\W_]){c}", change_l) for c in BANK_CONTEXT))
+    if strong or weak:
         out["tn_bank_detail_change_present"] = 1
     out["tn_bank_claim_markers"] = hits.bank_claim
     out["tn_urgency_markers"] = hits.urgency
@@ -446,13 +471,13 @@ def enrich_event(
     # Rule 5: Reply-To vs From mismatch (only when BOTH domains resolve).
     reply_to = str(event.get("reply_to") or (headers or {}).get("reply-to") or "")
     rd, fd = _domain_of(reply_to), _domain_of(str(sender))
-    if rd and fd and rd != fd:
+    if rd and fd and not domains_aligned(rd, fd):
         out["tn_replyto_mismatch"] = 1
         out["tn_replyto_domain"] = rd
         out["tn_from_domain"] = fd
 
     # Rule 6: credentials POSTed to a non-allowlisted host.
-    credpost = _credpost_external(body, event)
+    credpost = _credpost_external(body, event, seeds)
     if credpost is not None:
         out["tn_credpost_host_external"] = credpost
 
@@ -505,7 +530,7 @@ def _is_seeded_host(host: str, seeds: list[str]) -> bool:
     return any(h == s or h.endswith("." + s) for s in seeds)
 
 
-def _credpost_external(body: str, event: dict[str, Any]) -> int | None:
+def _credpost_external(body: str, event: dict[str, Any], seeds: list[str] | None = None) -> int | None:
     """1 when a credential-bearing form POSTs to a non-allowlisted host.
 
     Returns None (never False) when no form/login target can be extracted --
@@ -520,13 +545,19 @@ def _credpost_external(body: str, event: dict[str, Any]) -> int | None:
     if not action:
         lower = (body or "").lower()
         cred_hints = ("password", "mot de passe", "motdepasse", "otp", "code secret", "كلمة السر", "كلمة المرور")
-        if not any(hint in lower for hint in cred_hints):
+        # "otp" must be a word: it sat inside unrelated words before.
+        if not any(re.search(rf"(?<![^\W_]){re.escape(h)}(?![^\W_])", lower) for h in cred_hints):
             return None
         action = urls[0] if urls else ""
     host = host_of(action)
     if not host:
         return None
     if host in (event.get("allowlisted_hosts") or ()):
+        return 0
+    # The docstring always promised a seed allowlist; honour it. A link to a
+    # verified seed is not an exfiltration host. The sender's own domain is NOT
+    # trusted: a phisher's sender domain is usually their harvest host.
+    if seeds and _is_seeded_host(host, seeds):
         return 0
     return 1
 

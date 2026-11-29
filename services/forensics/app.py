@@ -9,6 +9,7 @@ calls it in-process (bounded demo, no extra ports).
 from __future__ import annotations
 
 import base64
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -43,21 +44,43 @@ def _active_seed_hosts() -> frozenset[str]:
         return frozenset()
 
 
+def _aligned(a: str, b: str) -> bool:
+    try:
+        sys.path.insert(0, str(ROOT / "detections" / "tn-src"))
+        import tn_pipeline  # noqa: PLC0415
+        return tn_pipeline.domains_aligned(a, b)
+    except Exception:
+        return a.lower() == b.lower()
+
+
+def _addr_domain(addr: str) -> str:
+    from email.utils import parseaddr  # noqa: PLC0415
+    return (parseaddr(addr or "")[1] or addr or "").rsplit("@", 1)[-1].strip(">").lower()
+
+
 def _host_of(url: str) -> str:
     tail = url.split("://", 1)[-1]
     return tail.split("/")[0].split(":")[0].lower()
 
 
+_FORM_ACTION_RE = re.compile(
+    r"<form\b[^>]*?\baction\s*=\s*[\"']?(https?://[^\s\"'>]+)", re.IGNORECASE)
+_PLAIN_FORM_RE = re.compile(r"\bform(?:ulaire)?\b[^\n]{0,40}?\baction\s*[:=]\s*[\"']?(https?://[^\s\"'>]+)",
+                            re.IGNORECASE)
+
+
 def _form_action_host(low_body: str, sender: str) -> str | None:
-    """Host of a form action whose host differs from the sender's own domain."""
-    if "form" not in low_body and "action=" not in low_body:
-        return None
+    """Host of an explicit form action that is not the sender's own domain.
+
+    Previously any body containing "form" (e.g. "information") and "action"
+    (e.g. "transaction") plus a link tripped this. Now an actual `<form ...
+    action=URL>` (or a plain-text "form action: URL") is required.
+    """
     sender_host = sender.split("@")[-1].lower() if "@" in sender else ""
-    for token in low_body.split("action"):
-        if "http" in token:
-            url = token[token.index("http"):].strip().strip("'").strip('"').split()[0]
-            host = _host_of(url)
-            if host and (not sender_host or host != sender_host):
+    for rx in (_FORM_ACTION_RE, _PLAIN_FORM_RE):
+        for m in rx.finditer(low_body):
+            host = _host_of(m.group(1))
+            if host and (not sender_host or not _aligned(host, sender_host)):
                 return host
     return None
 
@@ -123,19 +146,20 @@ def analyze(event: dict[str, Any]) -> dict[str, Any]:
     else:
         primary = "fr" if fr_hits else "mixed"
 
-    if "mot de passe" in low or "password" in low:
+    _warns = re.search(r"(ne\s+(?:le\s+|la\s+|jamais\s+)?(?:communiqu|partag|divulgu)\w*|jamais|never\s+share|do\s+not\s+share|don'?t\s+share)", low)
+    if ("mot de passe" in low or "password" in low) and "http" in low and not _warns:
         signals.append(Signal("S1", "content", "message requests a password/credential",
                               "body[password-hint]", "supporting"))
     if "nouveau rib" in low or "rib jdid" in low or "7sab jdid" in low \
             or "changement de banque" in low or "changement de rib" in low \
-            or "nouveau compte bancaire" in low or "coordonnées bancaires" in low \
+            or "nouveau compte bancaire" in low or "nouvelles coordonnées bancaires" in low \
             or "badalna el rib" in low or "badalna el compte" in low \
             or "7sab jdid" in low or "hsab jdid" in low:
         signals.append(Signal("S2", "content", "bank-detail change assertion",
                               "body[rib-change]", "supporting"))
     rt = event.get("reply_to")
     sender = event.get("sender_email") or ""
-    if rt and sender and rt.split("@")[-1] != sender.split("@")[-1]:
+    if rt and sender and not _aligned(_addr_domain(rt), _addr_domain(sender)):
         signals.append(Signal("S3", "header", "Reply-To domain differs From domain",
                               "headers.reply_to", "supporting"))
     age = event.get("sender_domain_age_days")

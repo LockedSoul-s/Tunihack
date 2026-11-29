@@ -28,9 +28,9 @@ ORIGINS = {"ours", "upstream-kept", "upstream-touched"}
 STATES = {"real", "stub", "dir", "frozen-later", "upstream-kept", "upstream-touched"}
 OWNERS = {"editor-orchestrator", "dev-spine", "dev-forensics", "editor-evalqa"}
 
-EXPECTED_TOTAL = 137
+EXPECTED_TOTAL = 152
 EXPECTED_STATES = {
-    "real": 128, "stub": 1, "dir": 3,
+    "real": 143, "stub": 1, "dir": 3,
     "upstream-kept": 1, "upstream-touched": 4,
 }  # session-3 reconciliation: 45 stub rows flipped to real after disk audit
   # (content landed in sessions 1-2, rows never flipped); the one remaining
@@ -38,8 +38,8 @@ EXPECTED_STATES = {
   # session-4: +SESSION-REPORT row (missed at session-2, +3 new test files
   # rows appended in the same commit they land, per the ledger rule)
 EXPECTED_OWNERS = {
-    "editor-orchestrator": 20, "dev-spine": 75,
-    "dev-forensics": 31, "editor-evalqa": 11,
+    "editor-orchestrator": 27, "dev-spine": 81,
+    "dev-forensics": 31, "editor-evalqa": 13,
 }
 
 BUNDLE_SHIPPED_REAL = {

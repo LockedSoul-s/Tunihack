@@ -7,7 +7,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-python - "$ROOT" <<'EOF'
+"${PYTHON:-python3}" - "$ROOT" <<'EOF'
 import json, sys
 from datetime import datetime, timezone
 from pathlib import Path

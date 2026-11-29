@@ -33,10 +33,10 @@ SRC_SHA="$(sha256sum "$SRC" | cut -d' ' -f1)"
 
 echo "==> freezing held-out split (seed=$SEED, ts=$FREEZE_TS)"
 echo "    ruleset sha256 = $RULES_SHA"
-python "$SRC" --lures 150 --legit 150 --seed "$SEED" --out "$HELDOUT/messages.jsonl"
+"${PYTHON:-python3}" "$SRC" --lures 150 --legit 150 --seed "$SEED" --out "$HELDOUT/messages.jsonl"
 
 echo "==> labeling rows as held-out"
-python - "$HELDOUT/messages.jsonl" "$HELDOUT/manifest.json" "$FREEZE_TS" "$SEED" "$RULES_SHA" "$SRC_SHA" <<'EOF'
+"${PYTHON:-python3}" - "$HELDOUT/messages.jsonl" "$HELDOUT/manifest.json" "$FREEZE_TS" "$SEED" "$RULES_SHA" "$SRC_SHA" <<'EOF'
 import hashlib, json, sys
 from pathlib import Path
 

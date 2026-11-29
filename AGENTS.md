@@ -35,7 +35,7 @@ incident — triage-orchestrator + prosecution hypothesis + defense hypothesis +
 content-forensics — plus a 5th prompt, the investigator
 (`prompts/investigator.md`), running strictly after the swarm resolves, followed by
 hunt pivots. This is a *design choice* (bounded cost, explainable demo), enforced by
-`AISOC_SWARM_MAX_AGENTS=3` (env knob read by the vendored swarm; stock default 5
+`AISOC_SWARM_MAX_AGENTS` (keep at 5 — a lower cap drops the defense hypothesis, see docs/CRITIQUE.md) (env knob read by the vendored swarm; stock default 5
 stays upstream-green). It is NOT the same constraint as Plane A. You build Plane B;
 you are Plane A.
 

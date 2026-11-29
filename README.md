@@ -1,5 +1,17 @@
 # foolproof-agent-bundle — drop-in files for **Foolproof**
 
+> ## Current scope: Sysmon triage
+> The product path is **Sysmon events → real AiSOC engine (~3,000 rules) → hypothesis swarm →
+> prosecution/defense debate → endpoint forensics → verdict**, offline and deterministic.
+> ```bash
+> pip install -r requirements.txt
+> make triage                 # five sample Sysmon events through engine → swarm → debate
+> bash scripts/bringup.sh     # everything: tests, OOD suite, Sysmon triage, ledger
+> ```
+> Code: `services/sysmon_triage/` · prompts: `prompts/sysmon/` · critique: `docs/CRITIQUE.md`.
+> Sysmon *ingest* is the vendored AiSOC's job. The phishing/invoice-fraud layer below is
+> **deprecated** (kept for history; not on the Sysmon path).
+
 Companion to `AiSOC_Detection_Track_Decision_Brief.pdf`. This bundle contains the
 open-source stack decision, every markdown the agents need — the 4 build-time agents
 that construct the repo and the 5 runtime prompts the product runs — plus the
@@ -27,7 +39,7 @@ git clone <this-repo> && cd <this-repo>
 bash scripts/bringup.sh
 ```
 
-That single command: checks Python 3.11+, compiles the 12 rule sources into the
+That single command (after `pip install -r requirements.txt`): checks Python 3.11+ and deps, compiles the 12 rule sources into the
 engine ruleset, replays **24 fixture pairs** (phish fires / benign twin silent)
 through the real engine, scores the dev corpus and the frozen held-out split into
 `eval/metrics/*.json`, runs the forensics test suite and the 12 verdict cases, and
@@ -104,22 +116,8 @@ writes), its gate duties, and its abort-switch behavior.
 incident — triage orchestrator + prosecution + defense + content-forensics — and a
 5th prompt, the investigator, runs **strictly after** the swarm resolves. This is a
 design choice (bounded cost, explainable demo), enforced via the env knob
-`AISOC_SWARM_MAX_AGENTS=3` (vendored swarm stock default stays 5; see `.env.example`).
-If you ever want to widen the runtime fan-out, the design documents still hold — the
-cap was about build-time agents all along.
-
-## Boot order (next 2 hours)
-
-1. Drop `AGENTS.md`, `FILE_LEDGER.md`, `OPENSOURCE-STACK.md` at the root of your
-   AiSOC fork; place `agents/`, `prompts/`, `scripts/` beside it.
-2. Materialize the initial tree: `python scripts/bootstrap_initial.py` — creates
-   every stub file and directory placeholder listed in `FILE_LEDGER.md`, with owner
-   headers; refuses to touch upstream AiSOC files or overwrite existing content.
-3. Audit: `python scripts/verify_ledger.py` — must exit 0 before agents start.
-4. Start slot 1 (editor-orchestrator): it runs `scripts/bringup.sh` duties at G1.
-5. Start slots 2-4 in parallel lanes (that's all 4 slots — no other agent runs).
-6. Each agent loads `AGENTS.md` + its own role file; sync happens hourly via
-   `docs/lane-*.md` logs through the orchestrator.
+`AISOC_SWARM_MAX_AGENTS`. **Keep it at 5**: the swarm cuts the roster from the end and the only
+benign (defense) hypothesis is last, so a lower cap silently removes the defense (see `docs/CRITIQUE.md` §2.2).
 
 ## Cross-references
 

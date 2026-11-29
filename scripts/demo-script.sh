@@ -17,7 +17,7 @@ cat detections/tn-src/fixtures/tn-payment-redirect-request/phish.json
 
 beat "BEAT 2 -- detection (same event through the real engine)"
 bash detections/tn-src/replay_tn.sh >/dev/null 2>&1 || true
-python - <<'EOF'
+"${PYTHON:-python3}" - <<'EOF'
 import json, sys
 from pathlib import Path
 sys.path.insert(0, "detections/tn-src")
@@ -31,7 +31,7 @@ for h in tp.run_event(ev, engine, seeds):
 EOF
 
 beat "BEAT 3 -- legitimate passes (benign twin through the same engine)"
-python - <<'EOF'
+"${PYTHON:-python3}" - <<'EOF'
 import json, sys
 from pathlib import Path
 sys.path.insert(0, "detections/tn-src")
@@ -45,7 +45,7 @@ print(f"  alerts: {len(hits)} (regular invoice with amount stays silent -- no ba
 EOF
 
 beat "BEAT 4 -- decision rationale (evidence emitted by replay, not narrated)"
-python - <<'EOF'
+"${PYTHON:-python3}" - <<'EOF'
 import json
 from pathlib import Path
 rep = json.loads(Path("detections/tn-src/replay-report.json").read_text(encoding="utf-8"))

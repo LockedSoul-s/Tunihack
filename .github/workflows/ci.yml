@@ -19,7 +19,7 @@ jobs:
           python-version: "3.11"
 
       - name: Install vendored platform dependencies (structlog, pydantic only)
-        run: pip install structlog pydantic
+        run: pip install -r requirements.txt
 
       - name: Ledger consistency
         run: python scripts/verify_ledger.py
@@ -35,6 +35,14 @@ jobs:
 
       - name: Harness — dev + heldout metrics
         run: python eval/harness.py
+
+      - name: Out-of-distribution regression suite
+        run: python eval/run_ood.py
+
+      - name: Sysmon triage (engine -> swarm -> debate) tests + sample run
+        run: |
+          python services/sysmon_triage/tests/test_sysmon_triage.py
+          python services/sysmon_triage/pipeline.py services/sysmon_triage/samples/sysmon_events.jsonl
 
       - name: Forensics verdict cases (golden + injection resistance)
         run: bash eval/run_prompt_cases.sh
