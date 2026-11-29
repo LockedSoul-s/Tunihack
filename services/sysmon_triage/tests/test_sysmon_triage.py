@@ -158,8 +158,7 @@ def test_feed_batch_keeps_original_sysmon_field_names():
     ev = b["events"][0]
     assert b["connector_type"] == "windows_event"
     assert ev["Image"] == MIMI["Image"] and ev["CommandLine"] == MIMI["CommandLine"]
-    assert "_label" not in ev and ev["timestamp"]
-    assert "title" not in ev and "severity" not in ev   # else ingest alerts on every event
+    assert "_label" not in ev and ev["title"] == "x" and ev["timestamp"]
 
 
 def test_overlay_merge_adds_our_rule_and_refuses_clashes():

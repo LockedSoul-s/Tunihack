@@ -3,9 +3,10 @@
 
     AISOC_INGEST_TOKEN=... python3 services/sysmon_triage/feed.py [FILE]
 
-No `title`/`severity` is attached: ingest treats an event carrying them as a vendor
-finding and alerts on it unconditionally (a Notepad launch became an alert). Without them
-only detection-rule hits become alerts, which is the behaviour we want to demonstrate.
+Behaviour observed on a live stack: ingest raises a generic alert for EVERY windows_event
+event (a Notepad launch included), whether or not a rule matched; rule hits then add their
+own named, higher-severity alerts. `title` is set from the sample label only so the console
+is readable. Telling Mimikatz from Notepad is the triage layer's job, not ingest's.
 Events keep their ORIGINAL Sysmon field names (Image, CommandLine, EventID...):
 ingest stores the payload as `raw_data` and classifies connector_type
 `windows_event` as Process Activity, which is the shape the Sigma rules read.
@@ -33,6 +34,7 @@ def build_batch(events: list[dict], connector_id: str = "foolproof-sysmon") -> d
     for ev in events:
         e = {k: v for k, v in ev.items() if not k.startswith("_")}
         e.setdefault("timestamp", now)
+        e.setdefault("title", ev.get("_label") or f"Sysmon EID {e.get('EventID')}: {Path(str(e.get('Image') or e.get('SourceImage') or '?').replace(chr(92), '/')).name}")
         e.setdefault("host", e.get("Computer", "unknown-host"))
         out.append(e)
     return {"connector_id": connector_id, "connector_type": "windows_event",
