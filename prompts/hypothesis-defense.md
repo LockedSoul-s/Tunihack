@@ -40,7 +40,7 @@ public-sector Windows estate. Your job is to find the *concrete, checkable* beni
   "support_score": 0.0,
   "evidence": [
     {"id": "D1", "kind": "parent_identity | path_signer | cadence | cmdline_semantics | change_context",
-     "claim": "one sentence", "evidence_ref": "EventID/field", "strength": "strong | moderate | weak"}
+     "claim": "one sentence", "evidence_ref": "CommandLine", "quote": "verbatim text copied from that field", "strength": "strong | moderate | weak"}
   ],
   "contradictions": ["evidence ids that weaken the benign reading"],
   "strongest_attack_reading": "one sentence + why it fails (or 'not refuted' honestly)",

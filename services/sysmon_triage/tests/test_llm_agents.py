@@ -264,6 +264,41 @@ def test_decide_floor_guard_is_isolated_in_run():
     assert agents.run(junk, flat, hits, forensics.analyze(flat), [], floor_verdict="no_detection")["verdict"] != "malicious"   # control
 
 
+# ---- from live run 2: the model emitted NO quote field, and noise raised a correct benign floor ----
+def test_ungrounded_noise_cannot_raise_a_benign_floor():
+    noisy = Fake(PROS_OK([ev("ParentImage", "made-up one"), ev("Image", "made-up two")], 0.85), DEF([ev("User", "made-up three")], 0.8),
+                 FX([SIG("CommandLine", "made-up four")], "suspicious"))
+    r = P.triage(VSS_BACKUP, llm=noisy)
+    assert r["floor_verdict"] == "likely_benign" and r["verdict"] == "likely_benign", (r["floor_verdict"], r["verdict"], r["narrative"])
+
+
+def test_missing_quote_fields_count_as_ungrounded_not_as_a_crash():
+    no_quote = {"hypothesis": "credential_access", "support_score": 0.9,
+                "evidence": [{"id": "E1", "kind": "cmdline", "claim": "c", "evidence_ref": "CommandLine", "strength": "strong"}]}
+    r = P.triage(VSS_BACKUP, llm=Fake(no_quote, DEF([]), FX([])))
+    pros = [h for h in r["debate"]["hypotheses"] if not h["benign"]][0]
+    assert pros["dropped_ungrounded"] == 1 and pros["score"] <= 0.15, pros
+    assert r["verdict"] == "likely_benign"
+
+
+def test_grounded_evidence_can_still_raise_a_benign_floor():
+    grounded = Fake(PROS_OK([ev("Image", "vssadmin.exe")], 0.7), DEF([], 0.1),
+                    FX([SIG("Image", "vssadmin.exe"), SIG("CommandLine", "delete shadows")], "malicious"))
+    r = P.triage(VSS_BACKUP, llm=grounded)
+    assert r["floor_verdict"] == "likely_benign" and r["verdict"] in ("suspicious", "malicious"), r["verdict"]
+
+
+def test_the_role_prompts_ask_for_a_quote_in_their_schema():
+    """Run 2: a 3B model copies the schema example and ignores trailing prose, so `quote` must be IN the schema."""
+    import agents
+    for name in ("hypothesis-prosecution", "hypothesis-defense", "endpoint-forensics"):
+        text = (agents.PROMPTS / f"{name}.md").read_text(encoding="utf-8")
+        schema = text[text.index("## Output"):]
+        assert '"quote"' in schema, name
+        assert '"evidence_ref": "EventID/field"' not in schema, name
+    assert '"quote": "sekurlsa::logonpasswords"' in agents.CONTRACT
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 if __name__ == "__main__":
     failed = 0

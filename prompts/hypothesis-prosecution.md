@@ -45,7 +45,7 @@ single best-fitting hypothesis from: `credential_access`, `lateral_movement`,
   "mitre": ["T1003.001"],
   "evidence": [
     {"id": "E1", "kind": "lineage | cmdline | image_path | cross_process | network | persistence | file",
-     "claim": "one sentence", "evidence_ref": "EventID/field", "strength": "strong | moderate | weak"}
+     "claim": "one sentence", "evidence_ref": "CommandLine", "quote": "verbatim text copied from that field", "strength": "strong | moderate | weak"}
   ],
   "contradictions": ["evidence ids that weaken the attack reading"],
   "strongest_benign_explanation": "one sentence + why it fails (or 'not defeated' honestly)",

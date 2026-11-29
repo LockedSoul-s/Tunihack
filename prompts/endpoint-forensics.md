@@ -38,7 +38,7 @@ check cross-process and registry semantics. You do not score "vibes".
   "decoded_command": "string | null",
   "lineage": ["image paths, oldest first"],
   "signals": [{"id": "S1", "kind": "lineage | cmdline | image | cross_process | registry | network | manipulation",
-               "claim": "", "evidence_ref": "EventID/field", "weight": "supporting | contradicting | neutral"}],
+               "claim": "", "evidence_ref": "CommandLine", "quote": "verbatim text copied from that field", "weight": "supporting | contradicting | neutral"}],
   "manipulation_attempts": ["verbatim spans"],
   "features_available": ["what actually ran; unavailable scorers listed as unavailable"],
   "rationale": "short, signal-grounded",
