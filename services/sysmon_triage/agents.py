@@ -62,6 +62,11 @@ def _field_of(ref: Any, flat: dict[str, Any]) -> str | None:
     return None
 
 
+def _norm(text: str) -> str:
+    """Compare quotes tolerant of JSON-style doubled backslashes, quote marks and whitespace runs."""
+    return re.sub(r"\s+", " ", text.replace("\\\\", "\\").replace("\\/", "/")).strip().strip("\"'").lower()
+
+
 def verify_item(item: Any, flat: dict[str, Any]) -> tuple[bool, str | None]:
     """(grounded?, resolved field). Grounded = quote is a verbatim substring of the cited field."""
     if not isinstance(item, dict):
@@ -70,7 +75,7 @@ def verify_item(item: Any, flat: dict[str, Any]) -> tuple[bool, str | None]:
     quote = str(item.get("quote") or "").strip()
     if field is None or len(quote) < 3:
         return False, field
-    return quote.lower() in str(flat[field]).lower(), field
+    return _norm(quote) in _norm(str(flat[field])), field
 
 
 def _num(x: Any, default: float = 0.0) -> float:
@@ -86,12 +91,14 @@ def _cap(n_verified: int) -> float:
 
 
 def _event_message(flat: dict[str, Any], hits: list[dict[str, Any]], fx: dict[str, Any]) -> str:
-    ev = {k: (str(v)[:900] + "…" if len(str(v)) > 900 else v) for k, v in flat.items()}
-    payload = {"alerts": [{k: h[k] for k in ("id", "name", "severity", "mitre")} for h in hits],
-               "deterministic_forensics_hint": {"decoded_command": fx.get("decoded_command"),
-                                                "signals": [s["claim"] for s in fx.get("signals", [])]},
-               "event": ev}
-    return "Analyse this incident.\n<<<EVENT\n" + json.dumps(payload, ensure_ascii=False, indent=1) + "\nEVENT>>>"
+    """The event as plain `Field: value` lines. NOT JSON: JSON escapes every backslash, a small model then
+    copies `C:\\\\Users\\\\x.exe` into its quote and an honest verbatim quote fails grounding."""
+    lines = [f"{k}: {(str(v)[:900] + '…') if len(str(v)) > 900 else v}" for k, v in flat.items()]
+    alerts = [f"- [{h['severity']}] {h['name']} ({', '.join(h['mitre'])})" for h in hits] or ["- none"]
+    hint = fx.get("decoded_command")
+    return ("Analyse this incident.\n\nDetection alerts:\n" + "\n".join(alerts)
+            + ("\n\nDecoded command (from our decoder): " + str(hint) if hint else "")
+            + "\n\n<<<EVENT\n" + "\n".join(lines) + "\nEVENT>>>")
 
 
 def _call(client, name: str, user: str) -> dict[str, Any]:
@@ -117,11 +124,13 @@ def _side(raw: dict[str, Any], flat: dict[str, Any], *, benign: bool) -> dict[st
                 "evidence": [], "dropped": 0, "anchors": 0, "label": "(degraded)", "key": "degraded"}
     o = raw["obj"]
     items = o.get("evidence") if isinstance(o.get("evidence"), list) else []
-    good, dropped, anchors = [], 0, 0
+    good, dropped, anchors, dropped_items = [], 0, 0, []
     for it in items:
         ok, field = verify_item(it, flat)
         if not ok:
             dropped += 1
+            if len(dropped_items) < 3 and isinstance(it, dict):
+                dropped_items.append({"ref": str(it.get("evidence_ref"))[:40], "quote": str(it.get("quote"))[:80]})
             continue
         good.append({"id": str(it.get("id", ""))[:8], "kind": str(it.get("kind", ""))[:24],
                      "claim": str(it.get("claim", ""))[:160], "field": field,
@@ -136,7 +145,7 @@ def _side(raw: dict[str, Any], flat: dict[str, Any], *, benign: bool) -> dict[st
     hyp = str(o.get("hypothesis", "")).strip()
     key = "legitimate_activity" if benign else (hyp if hyp in _ATTACK_KEYS else "unspecified_attack")
     return {"status": "ok", "score": round(min(raw_score, cap), 3), "raw_score": round(raw_score, 3),
-            "evidence": good, "dropped": dropped, "anchors": anchors, "key": key,
+            "evidence": good, "dropped": dropped, "dropped_items": dropped_items, "anchors": anchors, "key": key,
             "label": "Legitimate activity (defense)" if benign else key.replace("_", " ").capitalize(),
             "contradictions": [str(c)[:80] for c in (o.get("contradictions") or [])][:4] if isinstance(o.get("contradictions"), list) else [],
             "rationale": str(o.get("rationale", ""))[:240], "meta": raw.get("meta", {}),
@@ -201,13 +210,20 @@ def decide(*, top_sev: int, has_rule: bool, pros: dict, defn: dict, fx_final: st
     if degraded:
         verdict = "suspicious" if verdict in ("malicious", "likely_benign") else verdict
         conf, why = "low", f"degraded specialist(s): {', '.join(degraded)}; capped at suspicious"
+    return _finish(verdict, conf, why, top_sev)
+
+
+def _finish(verdict: str, conf: str, why: str, top_sev: int) -> tuple[str, str, str, str]:
     action = {"malicious": "escalate_analyst", "suspicious": "flag_for_human_review",
               "likely_benign": "flag_for_human_review" if top_sev >= _SEV["high"] else "none"}[verdict]
     return verdict, conf, action, why
 
 
+_RANK = {"no_detection": 0, "likely_benign": 1, "suspicious": 2, "malicious": 3}
+
+
 def run(client, flat: dict[str, Any], hits: list[dict[str, Any]], det_fx: dict[str, Any],
-        floor_ranked: list[dict[str, Any]]) -> dict[str, Any]:
+        floor_ranked: list[dict[str, Any]], floor_verdict: str = "no_detection") -> dict[str, Any]:
     """Run the three LLM specialists concurrently and return the merged, guarded result."""
     user = _event_message(flat, hits, det_fx)
     with ThreadPoolExecutor(max_workers=3) as pool:
@@ -222,5 +238,11 @@ def run(client, flat: dict[str, Any], hits: list[dict[str, Any]], det_fx: dict[s
     top_sev = max((_SEV.get(h["severity"], 0) for h in hits), default=0)
     verdict, conf, action, why = decide(top_sev=top_sev, has_rule=bool(hits), pros=pros, defn=defn,
                                         fx_final=fx_final, manipulation=bool(det_fx["manipulation_attempts"]))
+    # The model may RAISE or corroborate the deterministic floor; it may not LOWER it. The one exception
+    # is a defense holding a verified, non-attacker-controlled anchor (that is evidence, not an opinion).
+    anchored = defn["status"] == "ok" and defn["anchors"] > 0 and defn["score"] >= 0.6
+    if _RANK.get(floor_verdict, 0) > _RANK[verdict] and not anchored:
+        verdict, conf, action, _ = _finish(floor_verdict, "medium", "", top_sev)
+        why = f"the LLM could not corroborate or clear it; the deterministic floor ('{floor_verdict}') stands"
     return {"verdict": verdict, "confidence": conf, "recommended_action": action, "why": why,
             "prosecution": pros, "defense": defn, "forensics": fx, "forensics_final": fx_final}

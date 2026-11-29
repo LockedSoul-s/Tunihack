@@ -45,6 +45,18 @@ describe('FoolCard3D', () => {
     expect(card.dataset.active).toBeUndefined();
   });
 
+  it('is built from four depth layers so the tilt produces parallax, with The Fool at the front', () => {
+    const { container } = render(<FoolCard3D size="sm" />);
+    const layers = Array.from(container.querySelectorAll('.fp-card-layer')) as SVGElement[];
+    expect(layers).toHaveLength(4);
+    const z = layers.map((l) => Number((l.getAttribute('style') ?? '').match(/translateZ\((\d+)px\)/)?.[1]));
+    expect(z).toEqual([...z].sort((a, b) => a - b));            // strictly back-to-front
+    expect(z[0]).toBe(0);
+    expect(layers[3].classList.contains('fp-card-fool')).toBe(true);
+    expect(container.textContent).toContain('THE FOOL');
+    expect(container.firstChild).toHaveClass('fp-card-sm');
+  });
+
   it('does not tilt for users who prefer reduced motion', () => {
     window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as unknown as typeof window.matchMedia;
     const { container } = render(<FoolCard3D />);

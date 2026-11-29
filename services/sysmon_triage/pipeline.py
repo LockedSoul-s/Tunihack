@@ -224,7 +224,8 @@ def _side_row(side: dict[str, Any], *, benign: bool) -> dict[str, Any]:
             "raw_score": side.get("raw_score", 0.0), "source": "llm", "status": side["status"],
             "evidence": [f'{e["field"]}: "{e["quote"]}"' for e in side.get("evidence", [])],
             "contradictions": side.get("contradictions", []), "dropped_ungrounded": side.get("dropped", 0),
-            "anchors": side.get("anchors", 0), "rationale": side.get("rationale", "")}
+            "anchors": side.get("anchors", 0), "dropped_items": side.get("dropped_items", []),
+            "rationale": side.get("rationale", "")}
 
 
 def triage(event: dict[str, Any], *, max_agents: int | None = None, llm: Any = None) -> dict[str, Any]:
@@ -243,7 +244,7 @@ def triage(event: dict[str, Any], *, max_agents: int | None = None, llm: Any = N
     import agents  # noqa: PLC0415  (lazy: keeps the offline path free of it)
 
     floor = (det.get("debate") or {}).get("hypotheses", [])
-    r = agents.run(llm, det["fields"], hits, fx, floor)
+    r = agents.run(llm, det["fields"], hits, fx, floor, det["verdict"])
     pros, defn = _side_row(r["prosecution"], benign=False), _side_row(r["defense"], benign=True)
     win = pros if pros["score"] >= defn["score"] else defn
     top = max((_SEV.get(h["severity"], 0) for h in hits), default=0)

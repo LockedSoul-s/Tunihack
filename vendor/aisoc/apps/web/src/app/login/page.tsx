@@ -220,16 +220,18 @@ async function landingRoute(requested: string): Promise<string> {
     <>
     <FogBackdrop />
     <div className="min-h-screen bg-zinc-950 text-zinc-100 antialiased flex flex-col fp-shell">
-      <div className="flex-1 flex items-center justify-center px-6 py-16">
-        <div className="w-full max-w-md relative">
-          {/* The Fool stands beside the form on wide screens; absolute, so it adds no page height. */}
-          <FoolCard3D className="hidden xl:block absolute right-full mr-24 top-6" />
-
+      <div className="flex-1 flex items-center justify-center px-6 py-16 fp-login-pad">
+        <div className="w-full max-w-md">
           {/* Brand */}
           <div className="flex flex-col items-center text-center mb-10">
+            {/* Tall screens: The Fool (centred) is the link home. Short screens: the small glyph, so the
+                form never drops below the fold. Only one of the two is ever displayed. */}
+            <Link href="/" aria-label="Back to Foolproof home" className="fp-tall-only mb-6 rounded-2xl">
+              <FoolCard3D size="sm" />
+            </Link>
             <Link
               href="/"
-              className="w-14 h-14 rounded-2xl bg-brand-600/20 border border-brand-500/40 text-brand-300 flex items-center justify-center mb-5 hover:bg-brand-600/30 transition"
+              className="fp-short-only w-14 h-14 rounded-2xl bg-brand-600/20 border border-brand-500/40 text-brand-300 flex items-center justify-center mb-5 hover:bg-brand-600/30 transition"
               aria-label="Back to Foolproof home"
             >
               <FoolMark className="w-8 h-8" />
