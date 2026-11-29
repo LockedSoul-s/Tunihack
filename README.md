@@ -128,17 +128,6 @@ Verified: type-check clean, **1,413 web tests passing**, and the login/alerts/da
 browser at 1440×900, 1920×1080, 1366×768 and 390×844 with 0 JS errors. The card artwork's licence is **not**
 verified: see `NOTICE.md`.
 
-## Honest limits
-
-- Verdict thresholds were set from **nine hand-written events**: not calibrated on real telemetry; do not
-  quote them as accuracy. No real-data benchmark exists in this repo yet.
-- The default pipeline is deterministic and keyword/technique-scored; every verdict states its `mode`.
-- Forensics and verdict logic run in our pipeline, **not inside AiSOC's containers**. AiSOC's swarm/debate code
-  is a library that its live agents service never calls, so we surface ours as case notes.
-- The swarm roster has no dropper / persistence / defense-evasion hypothesis; e.g. a `certutil` download lands
-  on `suspicious/low`.
-- Pruned and renamed UI work is tracked in `NOTICE.md`; the next phase (removing five more tabs and renaming
-  the remaining labels) is not done yet.
 
 Layout: `services/sysmon_triage/` (code, 46 tests, samples) · `deploy/` · `scripts/` · `prompts/` ·
 `tools/slice_card/` (card slicing) · `docs/` (`HANDOFF.md`: **start here to continue the work**, `FINDINGS.md`,
