@@ -70,7 +70,7 @@ const SEVERITY_COLORS: Record<Severity, string> = {
   critical: 'bg-red-500/20 text-red-300 border border-red-500/30',
   high: 'bg-orange-500/20 text-orange-300 border border-orange-500/30',
   medium: 'bg-yellow-500/20 text-yellow-300 border border-yellow-500/30',
-  low: 'bg-blue-500/20 text-blue-300 border border-blue-500/30',
+  low: 'bg-sky-500/20 text-sky-300 border border-sky-500/30',
   info: 'bg-gray-500/20 text-gray-300 border border-gray-500/30',
 };
 

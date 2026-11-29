@@ -44,7 +44,7 @@ const SEVERITY_DOT: Record<string, string> = {
   critical: 'bg-red-500',
   high: 'bg-orange-500',
   medium: 'bg-yellow-500',
-  low: 'bg-blue-500',
+  low: 'bg-sky-500',
   info: 'bg-gray-500',
 };
 
@@ -185,9 +185,9 @@ function bandFor(score: number, threshold: number): {
   }
   return {
     label: 'Low',
-    text: 'text-blue-300',
-    bg: 'bg-blue-500/10 border-blue-500/30',
-    bar: 'bg-blue-500',
+    text: 'text-sky-300',
+    bg: 'bg-sky-500/10 border-sky-500/30',
+    bar: 'bg-sky-500',
   };
 }
 

@@ -1154,7 +1154,7 @@ function severityActive(sev: AlertSeverity): string {
     case 'medium':
       return 'bg-yellow-500/15 text-yellow-300 ring-yellow-500/40';
     case 'low':
-      return 'bg-blue-500/15 text-blue-300 ring-blue-500/40';
+      return 'bg-sky-500/15 text-sky-300 ring-sky-500/40';
     case 'info':
       return 'bg-slate-500/15 text-slate-300 ring-slate-500/40';
   }

@@ -221,10 +221,12 @@ async function landingRoute(requested: string): Promise<string> {
     <FogBackdrop />
     <div className="min-h-screen bg-zinc-950 text-zinc-100 antialiased flex flex-col fp-shell">
       <div className="flex-1 flex items-center justify-center px-6 py-16">
-        <div className="w-full max-w-md">
+        <div className="w-full max-w-md relative">
+          {/* The Fool stands beside the form on wide screens; absolute, so it adds no page height. */}
+          <FoolCard3D className="hidden xl:block absolute right-full mr-24 top-6" />
+
           {/* Brand */}
           <div className="flex flex-col items-center text-center mb-10">
-            <FoolCard3D className="hidden md:flex justify-center mb-8" />
             <Link
               href="/"
               className="w-14 h-14 rounded-2xl bg-brand-600/20 border border-brand-500/40 text-brand-300 flex items-center justify-center mb-5 hover:bg-brand-600/30 transition"

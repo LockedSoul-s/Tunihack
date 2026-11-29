@@ -34,7 +34,7 @@ const SEVERITY_COLOR: Record<string, string> = {
   critical: 'bg-red-500',
   high: 'bg-orange-500',
   medium: 'bg-yellow-500',
-  low: 'bg-blue-500',
+  low: 'bg-sky-500',
   info: 'bg-slate-500',
 };
 

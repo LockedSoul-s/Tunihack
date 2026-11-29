@@ -50,14 +50,14 @@ const SEVERITY_CONFIG: Record<
   critical: { label: 'CRIT', dot: 'bg-red-500', text: 'text-red-400', bg: 'bg-red-500/10 border-red-500/20' },
   high: { label: 'HIGH', dot: 'bg-orange-500', text: 'text-orange-400', bg: 'bg-orange-500/10 border-orange-500/20' },
   medium: { label: 'MED', dot: 'bg-yellow-500', text: 'text-yellow-400', bg: 'bg-yellow-500/10 border-yellow-500/20' },
-  low: { label: 'LOW', dot: 'bg-blue-500', text: 'text-blue-400', bg: 'bg-blue-500/10 border-blue-500/20' },
+  low: { label: 'LOW', dot: 'bg-sky-500', text: 'text-sky-400', bg: 'bg-sky-500/10 border-sky-500/20' },
   info: { label: 'INFO', dot: 'bg-gray-500', text: 'text-gray-400', bg: 'bg-gray-500/10 border-gray-500/20' },
 };
 
 const RISK_CONFIG = {
   high: { dot: 'bg-red-500', text: 'text-red-400' },
   medium: { dot: 'bg-yellow-500', text: 'text-yellow-400' },
-  low: { dot: 'bg-blue-500', text: 'text-blue-400' },
+  low: { dot: 'bg-sky-500', text: 'text-sky-400' },
 } as const;
 
 const OWNER_OPTIONS: { value: QueueOwner; label: string }[] = [

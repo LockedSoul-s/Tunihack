@@ -34,7 +34,7 @@ const SEVERITY_TEXT: Record<string, string> = {
   critical: 'text-red-300',
   high: 'text-orange-300',
   medium: 'text-yellow-300',
-  low: 'text-blue-300',
+  low: 'text-sky-300',
   info: 'text-gray-300',
 };
 

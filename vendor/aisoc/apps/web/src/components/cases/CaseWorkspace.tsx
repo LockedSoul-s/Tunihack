@@ -170,7 +170,7 @@ const SEVERITY_BADGE: Record<CaseSeverity, string> = {
   critical: "bg-red-500/15 text-red-300 ring-red-500/30",
   high: "bg-orange-500/15 text-orange-300 ring-orange-500/30",
   medium: "bg-yellow-500/15 text-yellow-300 ring-yellow-500/30",
-  low: "bg-blue-500/15 text-blue-300 ring-blue-500/30",
+  low: "bg-sky-500/15 text-sky-300 ring-sky-500/30",
 };
 
 // Keyed on the six states the database actually permits. These used to name
