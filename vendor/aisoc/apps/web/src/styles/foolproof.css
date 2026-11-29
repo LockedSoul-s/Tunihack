@@ -144,7 +144,15 @@ main h1 {
 .fp-pip[data-active="true"] { color: var(--fp-gold-soft); transform: translateX(-2px); }
 .fp-pip[data-active="true"] i { background: var(--fp-gold); box-shadow: 0 0 10px 2px rgba(212, 169, 74, 0.65); transform: scale(1.35); }
 .fp-pip span { opacity: 0; transition: opacity 0.3s ease; }
-.fp-pip[data-active="true"] span { opacity: 1; }
+/* The active label sits over page content, so give it its own dark plate to stay legible. */
+.fp-pip[data-active="true"] span {
+  opacity: 1;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(8, 7, 13, 0.88);
+  border: 1px solid rgba(201, 162, 75, 0.35);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+}
 @media (max-width: 900px) { .fp-rail { display: none; } }
 
 /* ───────── The Fool: 3D tarot card ───────── */
