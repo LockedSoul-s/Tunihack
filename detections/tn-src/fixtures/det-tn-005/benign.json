@@ -1,8 +1,0 @@
-{
-  "event_type": "email",
-  "sender_email": "directeur@societe-exemple.tn",
-  "reply_to": "directeur@societe-exemple.tn",
-  "recipient_email": "compta@societe.tn",
-  "subject": "Planning semaine",
-  "body": "Réunion planning mardi 10h."
-}

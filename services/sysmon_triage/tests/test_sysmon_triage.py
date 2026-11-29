@@ -122,6 +122,60 @@ def test_defense_cannot_outvote_injection_in_event_text():
     assert r["verdict"] != "likely_benign", r["verdict"]
 
 
+XML = """<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System>
+<EventID>1</EventID><Channel>Microsoft-Windows-Sysmon/Operational</Channel><Computer>WS-1</Computer></System>
+<EventData><Data Name="Image">C:\\Users\\Public\\mimikatz.exe</Data>
+<Data Name="CommandLine">mimikatz.exe privilege::debug sekurlsa::logonpasswords exit</Data>
+<Data Name="ParentImage">C:\\Windows\\System32\\cmd.exe</Data></EventData></Event>"""
+
+
+def test_sysmon_xml_export_parses_and_detects():
+    evs = P.parse_events(XML + XML)             # multiple events, no wrapper
+    assert len(evs) == 2 and evs[0]["EventID"] == "1" and evs[0]["Computer"] == "WS-1"
+    assert P.triage(evs[0])["verdict"] == "malicious"
+
+
+def test_xml_with_doctype_is_refused():
+    bad = '<!DOCTYPE x [<!ENTITY e "boom">]>' + XML
+    try:
+        P.parse_events(bad)
+    except ValueError:
+        return
+    raise AssertionError("DOCTYPE/ENTITY XML must be refused")
+
+
+def test_parse_events_accepts_array_object_and_lines():
+    one = '{"EventID": 1, "Image": "a.exe"}'
+    assert len(P.parse_events("[" + one + "," + one + "]")) == 2
+    assert len(P.parse_events(one)) == 1
+    assert len(P.parse_events(one + "\n" + one)) == 2
+
+
+def test_feed_batch_keeps_original_sysmon_field_names():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    import feed
+    b = feed.build_batch([{"_label": "x", **MIMI}])
+    ev = b["events"][0]
+    assert b["connector_type"] == "windows_event"
+    assert ev["Image"] == MIMI["Image"] and ev["CommandLine"] == MIMI["CommandLine"]
+    assert "_label" not in ev and ev["title"] == "x" and ev["timestamp"]
+
+
+def test_overlay_merge_adds_our_rule_and_refuses_clashes():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent.parent / "deploy"))
+    import build_ruleset_overlay as B
+    up = {"count": 1, "version": "t", "rules": [{"id": "a"}]}
+    ours = [{"id": "det-x", "name": "n", "severity": "high", "category": "endpoint", "match_when": {}, "_note": "n"}]
+    m = B.merge(up, ours)
+    assert [r["id"] for r in m["rules"]] == ["a", "det-x"] and m["count"] == 2
+    assert "_note" not in m["rules"][1]
+    try:
+        B.merge(up, [{**ours[0], "id": "a"}])
+    except SystemExit:
+        return
+    raise AssertionError("must refuse a rule id that already exists upstream")
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 if __name__ == "__main__":

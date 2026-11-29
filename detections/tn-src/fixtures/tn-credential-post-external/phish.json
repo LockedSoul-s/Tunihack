@@ -1,7 +1,0 @@
-{
-  "event_type": "email",
-  "sender_email": "securite@bna-eservices.com",
-  "recipient_email": "rh@societe.tn",
-  "subject": "Session expiree - reconnexion requise",
-  "body": "<form action='https://bna-eservices.com/reauth'><input name='user'><input type='password' name='mot de passe'></form> Reconnectez-vous sinon compte suspendu."
-}

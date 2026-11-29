@@ -1,7 +1,0 @@
-{
-  "event_type": "email",
-  "sender_email": "compta@fournisseur-partenaire.com",
-  "recipient_email": "finances@societe.tn",
-  "subject": "Modification de nos coordonnées bancaires - action requise",
-  "body": "Bonjour, Suite à un changement de banque, notre nouveau rib est le suivant : TN59 1000 6035 0001 2345 6789. Merci de régler la facture de 4.800 TND sur ce nouveau compte pour khlas el fatoura."
-}

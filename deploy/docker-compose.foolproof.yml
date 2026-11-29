@@ -1,0 +1,8 @@
+# Overlay for vendor/aisoc/docker-compose.yml (use via scripts/stack.sh).
+# Mounts the merged ruleset (upstream + our measured-gap rules) into `fusion`.
+# FOOLPROOF_RULESET is an absolute path exported by scripts/stack.sh, because
+# relative bind paths resolve against the FIRST compose file's directory.
+services:
+  fusion:
+    volumes:
+      - ${FOOLPROOF_RULESET:?run via scripts/stack.sh}:/app/app/data/detection_ruleset.json:ro

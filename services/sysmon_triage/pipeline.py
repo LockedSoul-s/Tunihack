@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -79,7 +80,53 @@ def normalise(raw: dict[str, Any]) -> dict[str, Any]:
         flat["EventID"] = int(flat["EventID"])
     except (KeyError, TypeError, ValueError):
         pass
-    return {k: v for k, v in flat.items() if v not in (None, "")}
+    return {k: v for k, v in flat.items() if v not in (None, "") and not str(k).startswith("_")}
+
+
+def _xml_events(text: str) -> list[dict[str, Any]]:
+    """Sysmon events exported as XML (`wevtutil qe ... /f:xml`): one or many <Event>."""
+    import xml.etree.ElementTree as ET  # noqa: PLC0415
+
+    # No DTD/entity processing is performed by ElementTree on untrusted text
+    # beyond the built-in five entities; we also refuse documents declaring a DOCTYPE.
+    if "<!DOCTYPE" in text.upper() or "<!ENTITY" in text.upper():
+        raise ValueError("XML with DOCTYPE/ENTITY declarations is refused")
+    decl = re.compile(r"<\?xml[^>]*\?>")
+    root = ET.fromstring(f"<root>{decl.sub('', text)}</root>")
+    out = []
+    for ev in root.iter():
+        if ev.tag.split("}")[-1] != "Event":
+            continue
+        flat: dict[str, Any] = {}
+        for node in ev.iter():
+            tag = node.tag.split("}")[-1]
+            if tag in ("EventID", "Channel", "Computer") and node.text:
+                flat[tag] = node.text.strip()
+            elif tag == "Data" and node.get("Name"):
+                flat[node.get("Name")] = (node.text or "").strip()
+            elif tag == "TimeCreated" and node.get("SystemTime"):
+                flat["UtcTime"] = node.get("SystemTime")
+        out.append(flat)
+    return out
+
+
+def parse_events(text: str) -> list[dict[str, Any]]:
+    """Accept a JSON array, one JSON object, JSON Lines, or Sysmon XML."""
+    t = text.strip()
+    if not t:
+        return []
+    if t.startswith("<"):
+        return _xml_events(t)
+    if t.startswith("["):
+        data = json.loads(t)
+    else:
+        try:
+            data = [json.loads(t)]          # a single (possibly pretty-printed) object
+        except json.JSONDecodeError:
+            data = [json.loads(line) for line in t.splitlines() if line.strip()]
+    if not all(isinstance(d, dict) for d in data):
+        raise ValueError("events must be JSON objects")
+    return data
 
 
 def _envelope(flat: dict[str, Any]) -> dict[str, Any]:
@@ -114,7 +161,8 @@ def triage(event: dict[str, Any], *, max_agents: int | None = None) -> dict[str,
     st = _load()
     flat = normalise(event)
     hits = st["engine"].evaluate(_envelope(flat))
-    base = {"mode": "deterministic-offline (no LLM)", "event_id": flat.get("EventID"),
+    base = {"mode": "deterministic-offline (no LLM)", "label": event.get("_label"),
+            "event_id": flat.get("EventID"), "fields": flat,
             "image": flat.get("Image") or flat.get("SourceImage"),
             "rules_fired": [{"id": h.rule_id, "name": h.name, "severity": h.severity,
                              "mitre": h.mitre} for h in hits]}
@@ -172,17 +220,21 @@ def triage(event: dict[str, Any], *, max_agents: int | None = None) -> dict[str,
 
 
 def main(argv: list[str]) -> int:
-    src = Path(argv[1]) if len(argv) > 1 else None
-    if src is None:
-        print("usage: pipeline.py events.jsonl|events.json", file=sys.stderr)
+    if len(argv) < 2:
+        print("usage: pipeline.py FILE   (JSON array | JSON Lines | Sysmon XML)", file=sys.stderr)
         return 2
-    text = src.read_text(encoding="utf-8")
-    rows = (json.loads(text) if text.lstrip().startswith("[")
-            else [json.loads(l) for l in text.splitlines() if l.strip()])
+    rows = parse_events(Path(argv[1]).read_text(encoding="utf-8"))
+    width = 15
     for r in rows:
         v = triage(r)
-        print(json.dumps({k: v[k] for k in ("event_id", "image", "verdict", "confidence",
-                                            "recommended_action", "narrative")}, ensure_ascii=False))
+        img = (v["image"] or "?").replace("\\", "/").rsplit("/", 1)[-1]
+        label = f"  [{v['label']}]" if v.get("label") else ""
+        print(f"EID {v['event_id']!s:<3} {img:<20} {v['verdict'].upper():<{width}} "
+              f"{v['confidence']:<6} {v['recommended_action']:<22}{label}")
+        print(f"        {v['narrative']}")
+        if v.get("debate"):
+            top = ", ".join(f"{h['label'].split(' (')[0]} {h['score']:.2f}" for h in v["debate"]["hypotheses"][:3])
+            print(f"        debate: {top}")
     return 0
 
 

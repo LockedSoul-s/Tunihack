@@ -1,26 +1,28 @@
-# Foolproof -- root Makefile (owner: editor-orchestrator)
-# Needs Python 3.11+ and `pip install -r requirements.txt` (structlog, pydantic); no docker.
-# `make up` (full vendored AiSOC stack) is optional and needs docker.
+# Sysmon agentic-triage layer on top of the vendored AiSOC stack.
+#   make stack-up      containerized stack + our ruleset overlay   (needs Docker)
+#   make stack-feed    push sample Sysmon events into the stack     (needs the stack up)
+#   make triage        offline: events -> engine -> swarm -> debate -> verdict (no Docker)
+#   make test          offline tests + checks                        (no Docker)
+PY ?= python3
+.PHONY: deps test triage stack-up stack-feed stack-down stack-status
 
-.PHONY: bringup demo verify-ledger bootstrap up deps triage
+deps:               ## the two runtime deps of the offline path
+	$(PY) -m pip install -r requirements.txt
 
-deps:              ## install the two runtime deps
-	python3 -m pip install -r requirements.txt
+test:               ## everything that can run without Docker
+	bash scripts/verify.sh
 
-triage:            ## run the Sysmon sample events through engine->swarm->debate
-	python3 services/sysmon_triage/pipeline.py services/sysmon_triage/samples/sysmon_events.jsonl
+triage:             ## sample Sysmon events through the offline pipeline
+	$(PY) services/sysmon_triage/pipeline.py services/sysmon_triage/samples/sysmon_events.jsonl
 
-bringup:            ## clone -> green evidence, one command
-	bash scripts/bringup.sh
+stack-up:
+	bash scripts/stack.sh up
 
-demo:               ## deterministic 4-beat demo (add VIDEO=1 for the runbook)
-	bash scripts/demo-script.sh $(if $(VIDEO),--video,)
+stack-feed:
+	bash scripts/stack.sh feed
 
-verify-ledger:      ## FILE_LEDGER.md consistency + untracked-file audit
-	python3 scripts/verify_ledger.py
+stack-down:
+	bash scripts/stack.sh down
 
-bootstrap:          ## materialize initial bundle stubs (first-run helper)
-	python3 scripts/bootstrap_initial.py
-
-up:                 ## OPTIONAL full vendored stack (docker required)
-	cd vendor/aisoc && make up
+stack-status:
+	bash scripts/stack.sh status

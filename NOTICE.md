@@ -1,13 +1,13 @@
 # NOTICE
 
-Foolproof — TuniHack 12.0 Detection track.
+This project builds on **AiSOC** (https://github.com/beenuar/AiSOC), MIT License, vendored in
+`vendor/aisoc/`. The vendored tree is the upstream snapshot at commit `88764b2` with exactly
+one modification:
 
-Built on AiSOC (https://github.com/beenuar/AiSOC), MIT License — vendored
-unchanged except the files listed in FILE_LEDGER.md §2 (upstream-touched,
-each signed off in its commit message).
+- `vendor/aisoc/services/agents/app/swarm/swarm.py` — an `AISOC_SWARM_MAX_AGENTS` environment
+  knob for the default fan-out (stock default 5 unchanged when unset). Leave it unset or at 5:
+  a lower value drops the benign (defense) hypothesis (see `docs/FINDINGS.md`).
 
-Our additions (`corpus/`, `detections/tn-src/`, `services/forensics/`,
-`eval/`, `prompts/`, `agents/`, `docs/`, `scripts/`) are released under
-the same MIT License.
-
-External models, APIs and datasets: see docs/DISCLOSURE.md.
+Imported Sigma rules inside AiSOC are under the Detection Rule License (DRL 1.1); their
+attribution requirements are handled by AiSOC's engine. Our additions (`services/`, `deploy/`,
+`scripts/`, `prompts/`, `docs/`) are released under the MIT License (see `LICENSE`).

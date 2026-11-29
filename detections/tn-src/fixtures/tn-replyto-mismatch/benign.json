@@ -1,8 +1,0 @@
-{
-  "event_type": "email",
-  "sender_email": "directeur.general@societe-exemple.tn",
-  "reply_to": "directeur.general@societe-exemple.tn",
-  "recipient_email": "compta@societe.tn",
-  "subject": "Planning des virements du mois",
-  "body": "Le planning des virements de decembre est joint. Merci de confirmer les dates."
-}

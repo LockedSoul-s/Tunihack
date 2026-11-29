@@ -12,9 +12,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-_SCHEMAS = Path(__file__).resolve().parent.parent / "forensics"
-sys.path.insert(0, str(_SCHEMAS))
-from schemas import find_manipulation_attempts  # noqa: E402  (shared injection scanner)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from injection import find_manipulation_attempts  # noqa: E402
 
 _OFFICE = ("winword.exe", "excel.exe", "powerpnt.exe", "outlook.exe", "onenote.exe")
 _SHELLS = ("powershell.exe", "pwsh.exe", "cmd.exe", "wscript.exe", "cscript.exe",

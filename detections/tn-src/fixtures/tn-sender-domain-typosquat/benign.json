@@ -1,7 +1,0 @@
-{
-  "event_type": "email",
-  "sender_email": "compta@fournisseur-partenaire.com",
-  "recipient_email": "tresorerie@societe.tn",
-  "subject": "Confirmation de reception commande C-2214",
-  "body": "Bonjour, nous confirmons la reception de la commande C-2214. Livraison prevue la semaine prochaine."
-}

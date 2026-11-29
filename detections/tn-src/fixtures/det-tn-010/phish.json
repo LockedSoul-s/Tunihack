@@ -1,8 +1,0 @@
-{
-  "event_type": "email",
-  "sender_email": "promo@magasin-eldiwan.tn",
-  "qr_payload_url": "https://pay-d17-collect.com/qr",
-  "recipient_email": "client@societe.tn",
-  "subject": "Soldez votre panier D17 par QR",
-  "body": "Scannez le QR pour payer votre solde de 320 TND."
-}
