@@ -37,24 +37,64 @@ describe('FoolCard3D', () => {
     const card = screen.getByTestId('fp-card');
     card.getBoundingClientRect = () => rect as DOMRect;
     fireEvent.pointerMove(container.firstChild as Element, { clientX: 200, clientY: 0 });
-    expect(card.style.getPropertyValue('--ry')).toBe('16deg');     // pointer at the right edge
-    expect(card.style.getPropertyValue('--rx')).toBe('16deg');     // pointer at the top edge
+    expect(card.style.getPropertyValue('--ry')).toBe('14deg');     // pointer at the right edge (max tilt)
+    expect(card.style.getPropertyValue('--rx')).toBe('14deg');     // pointer at the top edge
     expect(card.dataset.active).toBe('true');
     fireEvent.pointerLeave(container.firstChild as Element);
     expect(card.style.getPropertyValue('--ry')).toBe('0deg');
     expect(card.dataset.active).toBeUndefined();
   });
 
-  it('is built from four depth layers so the tilt produces parallax, with The Fool at the front', () => {
-    const { container } = render(<FoolCard3D size="sm" />);
+  it('vector variant: four depth layers, back to front, The Fool at the front', () => {
+    const { container } = render(<FoolCard3D size="sm" variant="vector" />);
     const layers = Array.from(container.querySelectorAll('.fp-card-layer')) as SVGElement[];
     expect(layers).toHaveLength(4);
     const z = layers.map((l) => Number((l.getAttribute('style') ?? '').match(/translateZ\((\d+)px\)/)?.[1]));
-    expect(z).toEqual([...z].sort((a, b) => a - b));            // strictly back-to-front
+    expect(z).toEqual([...z].sort((a, b) => a - b));
     expect(z[0]).toBe(0);
     expect(layers[3].classList.contains('fp-card-fool')).toBe(true);
     expect(container.textContent).toContain('THE FOOL');
     expect(container.firstChild).toHaveClass('fp-card-sm');
+    expect(screen.getByTestId('fp-card').dataset.variant).toBe('vector');
+  });
+
+  it('art variant (default): five sliced depth layers behind a front frame, deeper layers move less', () => {
+    const { container } = render(<FoolCard3D />);
+    const card = screen.getByTestId('fp-card');
+    expect(card.dataset.variant).toBe('art');
+    const layers = Array.from(container.querySelectorAll('.fp-scene .fp-layer')) as HTMLImageElement[];
+    expect(layers.map((l) => l.dataset.layer)).toEqual(['bg', 'pipes', 'figure', 'near', 'dog']);
+    const depth = layers.map((l) => Number(l.style.getPropertyValue('--d')));
+    expect(depth).toEqual([...depth].sort((a, b) => a - b));          // nearer = larger depth, back to front
+    expect(new Set(depth).size).toBe(5);
+    layers.forEach((l) => { expect(l.getAttribute('alt')).toBe(''); expect(l.getAttribute('src')).toMatch(/^\/foolproof\/fool-.+\.webp$/); });
+    const frame = container.querySelector('.fp-frame') as HTMLImageElement;
+    expect(frame.getAttribute('src')).toBe('/foolproof/fool-frame.webp');
+    expect(frame.parentElement).toBe(card);                              // the frame is NOT inside the clipped scene
+  });
+
+  it('art variant feeds the pointer to the layers as -1..1 and resets on leave', () => {
+    window.matchMedia = vi.fn().mockReturnValue({ matches: false }) as unknown as typeof window.matchMedia;
+    const { container } = render(<FoolCard3D />);
+    const card = screen.getByTestId('fp-card');
+    card.getBoundingClientRect = () => rect as DOMRect;
+    fireEvent.pointerMove(container.firstChild as Element, { clientX: 200, clientY: 320 });
+    expect(card.style.getPropertyValue('--px')).toBe('1');
+    expect(card.style.getPropertyValue('--py')).toBe('1');
+    fireEvent.pointerMove(container.firstChild as Element, { clientX: 0, clientY: 160 });
+    expect(card.style.getPropertyValue('--px')).toBe('-1');
+    expect(Number(card.style.getPropertyValue('--py'))).toBeCloseTo(0, 5);
+    fireEvent.pointerLeave(container.firstChild as Element);
+    expect(card.style.getPropertyValue('--px')).toBe('0');
+  });
+
+  it('falls back to the vector Fool if the illustration fails to load', () => {
+    const { container } = render(<FoolCard3D />);
+    expect(screen.getByTestId('fp-card').dataset.variant).toBe('art');
+    fireEvent.error(container.querySelector('.fp-frame') as Element);
+    expect(screen.getByTestId('fp-card').dataset.variant).toBe('vector');
+    expect(container.textContent).toContain('THE FOOL');
+    expect(container.querySelector('.fp-scene')).toBeNull();
   });
 
   it('does not tilt for users who prefer reduced motion', () => {

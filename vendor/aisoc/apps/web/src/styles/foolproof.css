@@ -174,6 +174,57 @@ main h1 {
 .fp-card-layer { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; overflow: visible; pointer-events: none; }
 .fp-card-fool { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.7)); }
 .fp-card-sm .fp-card { width: 150px; }
+
+/* ───────── The illustrated Fool: a shadow box ─────────
+   --px/--py (-1..1) come from the pointer. Each layer moves by its own depth (--d), so nearer layers
+   travel further; the frame stays put in front and the scene is clipped to the window cut out of it.
+   270x380 art: the window is x 46..218, y 20..366 (percentages below), shift = 7 art-px = 2.6% / 1.84%. */
+@property --px { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --py { syntax: "<number>"; inherits: true; initial-value: 0; }
+.fp-card.fp-card-art {
+  aspect-ratio: 270 / 380;
+  border-radius: 6px;
+  background: #0b0812;
+}
+.fp-card-sm .fp-card.fp-card-art { width: 164px; }
+.fp-scene {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(5.26% 19.26% 3.68% 17.04% round 4.4%);
+  animation: fp-sway 9s ease-in-out infinite;
+}
+.fp-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  translate: calc(var(--px, 0) * var(--d, 0) * -2.6%) calc(var(--py, 0) * var(--d, 0) * -1.84%);
+  transition: translate 0.18s ease-out;
+}
+.fp-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 6px;
+  pointer-events: none;
+  user-select: none;
+  transform: translateZ(26px);
+}
+.fp-card[data-active="true"] .fp-scene { animation: none; }
+.fp-card[data-active="true"] .fp-layer { transition: translate 0.06s linear; }
+@keyframes fp-sway {
+  0%, 100% { --px: -0.6; --py: -0.18; }
+  50%      { --px: 0.6;  --py: 0.18; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp-scene { animation: none; }
+  .fp-layer { transition: none; }
+}
 .fp-card-glare {
   position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: screen; opacity: 0.55;
   background: radial-gradient(260px circle at var(--gx) var(--gy), rgba(255, 240, 200, 0.32), transparent 55%);
